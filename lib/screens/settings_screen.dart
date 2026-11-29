@@ -64,10 +64,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final auth = context.read<AuthProvider>();
     final sched = context.read<ScheduleProvider>();
     final prog = context.read<ProgressProvider>();
-    await sched.refresh();
-    if (auth.isFullAuth && (auth.userProfile?.stageUuid.isNotEmpty ?? false)) {
-      await prog.refresh();
-    }
+    await Future.wait([
+      sched.refresh(),
+      if (auth.isFullAuth) auth.refreshProfile(),
+      if (auth.isFullAuth && (auth.userProfile?.stageUuid.isNotEmpty ?? false)) prog.refresh(),
+    ]);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Данные обновлены из ЛКС')),

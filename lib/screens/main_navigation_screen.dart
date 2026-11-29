@@ -90,9 +90,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> with Widget
         WidgetSyncService.updateScheduleWidget(scheduleProvider: sched);
       }
     }
-    // Fresh unread count for the mail badge after the app was in the background
+    // Fresh unread count for the mail badge and profile status after the app was in the background
     if (state == AppLifecycleState.resumed) {
       context.read<MailProvider?>()?.refreshFolders();
+      unawaited(context.read<AuthProvider?>()?.refreshProfileIfStale() ?? Future<bool>.value(false));
     }
   }
 

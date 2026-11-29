@@ -339,10 +339,12 @@ void main() {
     test('detects subgroups, filters allLessons/getLessonsForDay/lessonsForTomorrow, and sorts by subgroup', () async {
       final sched = ScheduleProvider(apiService: BmstuApiService());
       final tomorrowDay = sched.tomorrowWeekday <= 6 ? sched.tomorrowWeekday : 1;
+      // A fixed day that never collides with tomorrow's lessons, whatever day the test runs on
+      final lessonDay = tomorrowDay == 4 ? 3 : 4;
 
       sched.lessonsForTest = [
         _makeLesson(
-          day: 4,
+          day: lessonDay,
           time: 3,
           startTime: '12:10',
           endTime: '13:45',
@@ -352,7 +354,7 @@ void main() {
           teacherLast: 'Сахаров',
         ),
         _makeLesson(
-          day: 4,
+          day: lessonDay,
           time: 3,
           startTime: '12:10',
           endTime: '13:45',
@@ -362,7 +364,7 @@ void main() {
           teacherLast: 'Вяткин',
         ),
         _makeLesson(
-          day: 4,
+          day: lessonDay,
           time: 2,
           startTime: '10:20',
           endTime: '11:55',
@@ -395,13 +397,13 @@ void main() {
       expect(sched.effectiveSubgroup, isNull);
 
       // In 'Все' mode, 1 подгр. sorts before 2 подгр. even though raw list had 2 first
-      final allDay4 = sched.getLessonsForDay(4, 'all');
-      expect(allDay4.map((l) => l.disciplineTitle), ['История России', 'Графика (1)', 'Графика (2)']);
+      final allLessonDay = sched.getLessonsForDay(lessonDay, 'all');
+      expect(allLessonDay.map((l) => l.disciplineTitle), ['История России', 'Графика (1)', 'Графика (2)']);
 
       await sched.setSelectedSubgroup(1);
       expect(sched.effectiveSubgroup, 1);
       expect(
-        sched.getLessonsForDay(4, 'all').map((l) => l.disciplineTitle),
+        sched.getLessonsForDay(lessonDay, 'all').map((l) => l.disciplineTitle),
         ['История России', 'Графика (1)'],
       );
       if (sched.tomorrowWeekday <= 6) {
@@ -410,7 +412,7 @@ void main() {
 
       await sched.setSelectedSubgroup(2);
       expect(
-        sched.getLessonsForDay(4, 'all').map((l) => l.disciplineTitle),
+        sched.getLessonsForDay(lessonDay, 'all').map((l) => l.disciplineTitle),
         ['История России', 'Графика (2)'],
       );
 
@@ -418,7 +420,7 @@ void main() {
       await sched.setSelectedSubgroup(5);
       expect(sched.selectedSubgroup, 5);
       expect(sched.effectiveSubgroup, isNull);
-      expect(sched.getLessonsForDay(4, 'all'), hasLength(3));
+      expect(sched.getLessonsForDay(lessonDay, 'all'), hasLength(3));
     });
 
     test('persists subgroup per groupUuid for primary, isolates secondary, and clears stale lessons on switch', () async {

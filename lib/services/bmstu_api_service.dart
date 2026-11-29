@@ -330,7 +330,8 @@ class BmstuApiService {
       final photoRequest = _fetchPhotoFromApi();
       final studentResp = await _authDio.get('$apiBase/student');
       final studentData = studentResp.data is Map ? studentResp.data : null;
-      final s = studentData?['data'] ?? studentData;
+      if (studentData == null) return null;
+      final s = studentData['data'] ?? studentData;
       final rawStages = s?['stages'] as List? ?? [];
       final stage = rawStages.isNotEmpty ? rawStages[0] as Map<String, dynamic> : null;
       final group = stage?['group'] as Map<String, dynamic>? ?? {};
@@ -415,7 +416,8 @@ class BmstuApiService {
         specialityTitle: group['specialityTitle']?.toString(),
         specializationTitle: group['specializationTitle']?.toString(),
         studyType: stage?['studyType']?.toString(),
-        state: stage?['state']?.toString() ?? 'Обучается',
+        state: UserProfile.normalizeState(stage?['state'] ?? s?['state']),
+        stateStart: stage?['stateStart']?.toString() ?? s?['stateStart']?.toString(),
         hasDormitory: dormitory,
         birthDate: p['birthDate']?.toString(),
         agreements: parsedAgreements,

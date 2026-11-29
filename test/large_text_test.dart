@@ -15,6 +15,7 @@ import 'package:bmstu_neo/services/auth_storage.dart';
 import 'package:bmstu_neo/services/bmstu_api_service.dart';
 import 'package:bmstu_neo/widgets/grades/discipline_card.dart';
 import 'package:bmstu_neo/widgets/profile_session_card.dart';
+import 'package:bmstu_neo/widgets/student_id_card.dart';
 
 // Logs in without network and serves fixed session results
 class FakeSessionApi extends BmstuApiService {
@@ -139,6 +140,36 @@ void main() {
               ChangeNotifierProvider(create: (_) => ProgressProvider(apiService: BmstuApiService())),
             ],
             child: MaterialApp(theme: _theme, home: const LoginScreen()),
+          ),
+        );
+      });
+
+      testWidgets('Student ID card on academic leave', (tester) async {
+        final profile = UserProfile(
+          lastName: 'Иванов',
+          firstName: 'Иван',
+          middleName: 'Иванович',
+          groupTitle: 'ИУ7-31Б',
+          groupUuid: 'group-iu7',
+          stageUuid: 'stage-iu7',
+          cardNumber: '25И001',
+          semester: 3,
+          specialityTitle: 'Прикладная механика',
+          studyType: 'studytype.paid',
+          state: 'В академическом отпуске',
+          stateStart: '11.17.2026',
+        );
+        await _pumpAt(
+          tester,
+          scale,
+          MaterialApp(
+            theme: _theme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: StudentIdCard(user: profile),
+              ),
+            ),
           ),
         );
       });

@@ -7,15 +7,18 @@ import 'package:bmstu_neo/models/user_profile.dart';
 import 'package:bmstu_neo/providers/auth_provider.dart';
 import 'package:bmstu_neo/services/auth_storage.dart';
 import 'package:bmstu_neo/services/bmstu_api_service.dart';
+import 'package:bmstu_neo/services/cache_store.dart';
 import 'package:bmstu_neo/services/secure_cookie_storage.dart';
 
-UserProfile _profile(String group) => UserProfile(
+UserProfile _profile(String group, {String state = 'Обучается', String? stateStart}) => UserProfile(
       lastName: 'Тестов',
       firstName: 'Иван',
       middleName: 'Петрович',
       groupTitle: group,
       groupUuid: 'group-uuid',
       stageUuid: 'stage-uuid',
+      state: state,
+      stateStart: stateStart,
     );
 
 // Scripted LKS: what the saved session check and the SSO login return
@@ -202,6 +205,43 @@ void main() {
       expect(await auth.reloginSilently(), isFalse);
       expect(auth.needsLogin, isTrue);
       expect(api.loginCalls, 0);
+    });
+  });
+
+  group('Profile refresh', () {
+    test('refreshProfile updates cached studying profile to academic leave and persists it', () async {
+      _cachedProfile();
+      var current = _profile('РК5-32Б');
+      final api = ScriptedApi(onRestore: () async => current, onLogin: () async => current);
+      final auth = await _start(api);
+      expect(auth.userProfile?.state, 'Обучается');
+
+      current = _profile('РК5-32Б', state: 'В академическом отпуске', stateStart: '11.17.2026');
+      expect(await auth.refreshProfile(), isTrue);
+      expect(auth.userProfile?.state, 'В академическом отпуске');
+      expect(auth.userProfile?.formattedStateStart, '17.11.2026');
+
+      final cachedRaw = await CacheStore.instance.read(AuthProvider.cachedProfileKey);
+      expect(cachedRaw, isNotNull);
+      final cached = UserProfile.fromJson(jsonDecode(cachedRaw!) as Map<String, dynamic>);
+      expect(cached.state, 'В академическом отпуске');
+      expect(cached.stateStart, '11.17.2026');
+    });
+
+    test('refreshProfileIfStale skips redundant requests within maxAge', () async {
+      _cachedProfile();
+      final api = ScriptedApi(
+        onRestore: () async => _profile('РК5-32Б', state: 'В академическом отпуске'),
+        onLogin: () async => _profile('РК5-32Б'),
+      );
+      final auth = await _start(api);
+      expect(api.restoreCalls, 1);
+
+      expect(await auth.refreshProfileIfStale(maxAge: const Duration(minutes: 5)), isFalse);
+      expect(api.restoreCalls, 1);
+
+      expect(await auth.refreshProfileIfStale(maxAge: Duration.zero), isTrue);
+      expect(api.restoreCalls, 2);
     });
   });
 }

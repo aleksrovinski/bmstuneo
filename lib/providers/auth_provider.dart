@@ -27,6 +27,8 @@ class AuthProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   Future<bool>? _reloginInFlight;
+  Future<bool>? _refreshInFlight;
+  DateTime? _lastProfileRefresh;
   bool _needsLogin = false;
   bool _passwordSaved = false;
   int _sessionGeneration = 0;
@@ -200,23 +202,52 @@ class AuthProvider with ChangeNotifier {
 
   // Saved cookies first (no password sent); a full SSO login only if LKS rejects them
   Future<void> _resumeSession() async {
+    await refreshProfile();
+  }
+
+  /// Refreshes the student profile from LKS (e.g. status, group, semester) without
+  /// clearing cached UI state. Concurrent callers share one request.
+  Future<bool> refreshProfile() {
+    if (!isFullAuth) return Future<bool>.value(false);
+    final pending = _refreshInFlight;
+    if (pending != null) return pending;
+
+    final refresh = _refreshProfile();
+    _refreshInFlight = refresh;
+    refresh.whenComplete(() {
+      if (identical(_refreshInFlight, refresh)) _refreshInFlight = null;
+    });
+    return refresh;
+  }
+
+  /// Refreshes the profile only if it hasn't been fetched recently.
+  Future<bool> refreshProfileIfStale({Duration maxAge = const Duration(minutes: 5)}) {
+    if (!isFullAuth) return Future<bool>.value(false);
+    if (_lastProfileRefresh != null && DateTime.now().difference(_lastProfileRefresh!) < maxAge) {
+      return Future<bool>.value(false);
+    }
+    return refreshProfile();
+  }
+
+  Future<bool> _refreshProfile() async {
     try {
       final profile = await apiService.restoreSession();
       if (profile != null) {
         _userProfile = profile;
         _needsLogin = false;
+        _lastProfileRefresh = DateTime.now();
         await _cacheProfile(profile);
         notifyListeners();
         debugPrint('[AuthProvider] Saved LKS session resumed');
-        return;
+        return true;
       }
     } on BmstuNetworkException catch (e) {
       debugPrint('[AuthProvider] Offline, keeping the cached profile: $e');
-      return;
+      return false;
     } catch (e) {
       debugPrint('[AuthProvider] Saved session check failed: $e');
     }
-    await reloginSilently();
+    return await reloginSilently();
   }
 
   Future<bool> _reloginSilently() async {
@@ -239,6 +270,7 @@ class AuthProvider with ChangeNotifier {
         _isGuest = false;
         _errorMessage = null;
         _needsLogin = false;
+        _lastProfileRefresh = DateTime.now();
         _sessionGeneration++;
         await _cacheProfile(profile);
         notifyListeners();
@@ -285,6 +317,7 @@ class AuthProvider with ChangeNotifier {
         _userProfile = profile;
         _isGuest = false;
         _needsLogin = false;
+        _lastProfileRefresh = DateTime.now();
         _sessionGeneration++;
         if (rememberMe) {
           try {
@@ -328,6 +361,7 @@ class AuthProvider with ChangeNotifier {
   Future<void> enterGuestMode({String? groupTitle, String? groupUuid}) async {
     _isGuest = true;
     _userProfile = null;
+    _lastProfileRefresh = null;
     _errorMessage = null;
     _needsLogin = false;
     await apiService.clearSession();
@@ -371,6 +405,7 @@ class AuthProvider with ChangeNotifier {
   Future<void> logout() async {
     _userProfile = null;
     _primaryOverride = null;
+    _lastProfileRefresh = null;
     _isGuest = false;
     _errorMessage = null;
     _needsLogin = false;

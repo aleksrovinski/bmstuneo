@@ -1,3 +1,5 @@
+enum StudentStatusKind { studying, academicLeave, expelled, graduated, other }
+
 class StudentAgreement {
   final String date;
   final String uuid;
@@ -38,6 +40,7 @@ class StudentStage {
   final String? specializationTitle;
   final String? cardNumber;
   final String? state;
+  final String? stateStart;
   final String? studyType;
   final List<StudentAgreement> agreements;
 
@@ -52,6 +55,7 @@ class StudentStage {
     this.specializationTitle,
     this.cardNumber,
     this.state,
+    this.stateStart,
     this.studyType,
     this.agreements = const [],
   });
@@ -67,6 +71,7 @@ class StudentStage {
         'specializationTitle': specializationTitle,
         'cardNumber': cardNumber,
         'state': state,
+        'stateStart': stateStart,
         'studyType': studyType,
         'agreements': agreements.map((a) => a.toJson()).toList(),
       };
@@ -84,7 +89,8 @@ class StudentStage {
       specialityTitle: grp['specialityTitle']?.toString() ?? json['specialityTitle']?.toString(),
       specializationTitle: grp['specializationTitle']?.toString() ?? json['specializationTitle']?.toString(),
       cardNumber: json['cardNumber']?.toString(),
-      state: json['state']?.toString() ?? 'Обучается',
+      state: UserProfile.normalizeState(json['state']),
+      stateStart: json['stateStart']?.toString(),
       studyType: json['studyType']?.toString(),
       agreements: rawAgreements
           .whereType<Map<String, dynamic>>()
@@ -112,6 +118,7 @@ class UserProfile {
   final String? specializationTitle;
   final String? studyType;
   final String state;
+  final String? stateStart;
   final bool hasDormitory;
   final String? birthDate;
   final String? photoUrl;
@@ -134,12 +141,56 @@ class UserProfile {
     this.specializationTitle,
     this.studyType,
     this.state = 'Обучается',
+    this.stateStart,
     this.hasDormitory = false,
     this.birthDate,
     this.photoUrl,
     this.agreements = const [],
     this.stages = const [],
   });
+
+  static String normalizeState(Object? raw) {
+    Object? value = raw;
+    if (value is Map) {
+      value = value['title'] ?? value['name'] ?? value['value'];
+    }
+    if (value == null) return 'Обучается';
+    final normalized = value.toString().replaceAll(RegExp(r'[\s\u00A0]+'), ' ').trim();
+    return normalized.isNotEmpty ? normalized : 'Обучается';
+  }
+
+  StudentStatusKind get statusKind {
+    final s = state.toLowerCase();
+    if (s.contains('академ') || s.contains('отпуск')) return StudentStatusKind.academicLeave;
+    if (s.contains('отчисл')) return StudentStatusKind.expelled;
+    if (s.contains('выпуск') || s.contains('оконч') || s.contains('заверш')) return StudentStatusKind.graduated;
+    if (s.contains('обуча')) return StudentStatusKind.studying;
+    return StudentStatusKind.other;
+  }
+
+  bool get isAcademicLeave => statusKind == StudentStatusKind.academicLeave;
+
+  String? get formattedStateStart {
+    if (stateStart == null || stateStart!.trim().isEmpty) return null;
+    final raw = stateStart!.trim();
+    final dotMatch = RegExp(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$').firstMatch(raw);
+    if (dotMatch != null) {
+      final p1 = int.parse(dotMatch.group(1)!);
+      final p2 = int.parse(dotMatch.group(2)!);
+      final year = dotMatch.group(3)!;
+      if (p1 >= 1 && p1 <= 12 && p2 >= 1 && p2 <= 31) {
+        return '${p2.toString().padLeft(2, '0')}.${p1.toString().padLeft(2, '0')}.$year';
+      }
+      if (p2 >= 1 && p2 <= 12 && p1 >= 1 && p1 <= 31) {
+        return '${p1.toString().padLeft(2, '0')}.${p2.toString().padLeft(2, '0')}.$year';
+      }
+    }
+    final isoMatch = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw);
+    if (isoMatch != null) {
+      return '${isoMatch.group(3)}.${isoMatch.group(2)}.${isoMatch.group(1)}';
+    }
+    return raw;
+  }
 
   String get fullName => '$lastName $firstName $middleName'.trim();
   String get initials {
@@ -176,6 +227,7 @@ class UserProfile {
         'specializationTitle': specializationTitle,
         'studyType': studyType,
         'state': state,
+        'stateStart': stateStart,
         'hasDormitory': hasDormitory,
         'birthDate': birthDate,
         'photoUrl': photoUrl,
@@ -202,7 +254,8 @@ class UserProfile {
       specialityTitle: json['specialityTitle'] as String?,
       specializationTitle: json['specializationTitle'] as String?,
       studyType: json['studyType'] as String?,
-      state: json['state'] as String? ?? 'Обучается',
+      state: normalizeState(json['state']),
+      stateStart: json['stateStart'] as String?,
       hasDormitory: json['hasDormitory'] as bool? ?? false,
       birthDate: json['birthDate'] as String?,
       photoUrl: json['photoUrl'] as String? ??

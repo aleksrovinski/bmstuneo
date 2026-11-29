@@ -37,24 +37,32 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          StudentIdCard(user: user, isGuest: auth.isGuest),
-          const SizedBox(height: 16),
-          const ProfileSessionCard(),
-          const SizedBox(height: 24),
-          FilledButton.tonalIcon(
-            onPressed: () => auth.logout(),
-            icon: const Icon(Icons.logout_rounded, size: 18),
-            label: Text(auth.isGuest ? 'Выйти из гостевого режима' : 'Выйти из аккаунта'),
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.errorContainer.withValues(alpha: 0.6),
-              foregroundColor: theme.colorScheme.onErrorContainer,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          if (auth.isFullAuth) {
+            await auth.refreshProfile();
+          }
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            StudentIdCard(user: user, isGuest: auth.isGuest),
+            const SizedBox(height: 16),
+            const ProfileSessionCard(),
+            const SizedBox(height: 24),
+            FilledButton.tonalIcon(
+              onPressed: () => auth.logout(),
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: Text(auth.isGuest ? 'Выйти из гостевого режима' : 'Выйти из аккаунта'),
+              style: FilledButton.styleFrom(
+                backgroundColor: theme.colorScheme.errorContainer.withValues(alpha: 0.6),
+                foregroundColor: theme.colorScheme.onErrorContainer,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -37,10 +37,25 @@ class _StudentIdCardState extends State<StudentIdCard> {
     return _decodedBytes!;
   }
 
+  Color _statusColor(StudentStatusKind kind) {
+    switch (kind) {
+      case StudentStatusKind.studying:
+        return const Color(0xFF10B981);
+      case StudentStatusKind.academicLeave:
+        return const Color(0xFFF59E0B);
+      case StudentStatusKind.expelled:
+        return const Color(0xFFEF4444);
+      case StudentStatusKind.graduated:
+      case StudentStatusKind.other:
+        return const Color(0xFF38BDF8);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = widget.user;
+    final statusColor = _statusColor(user.statusKind);
 
     return Container(
       decoration: BoxDecoration(
@@ -76,8 +91,11 @@ class _StudentIdCardState extends State<StudentIdCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Top Row: University Logo & Student Card Number
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -90,19 +108,20 @@ class _StudentIdCardState extends State<StudentIdCard> {
                         children: [
                           const Icon(Icons.school_rounded, color: Colors.white, size: 16),
                           const SizedBox(width: 6),
-                          Text(
-                            'МГТУ им. Н.Э. Баумана',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: theme.colorScheme.onPrimary,
-                              letterSpacing: 0.2,
+                          Flexible(
+                            child: Text(
+                              'МГТУ им. Н.Э. Баумана',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.onPrimary,
+                                letterSpacing: 0.2,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Spacer(),
                     // Card Number Badge
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -220,58 +239,69 @@ class _StudentIdCardState extends State<StudentIdCard> {
                   const SizedBox(height: 10),
                 ],
 
-                // Status Bar (Обучается + Основа обучения)
+                // Status Bar (Обучается / В академическом отпуске + Основа обучения)
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Status Badge (Pulsing green indicator)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.6)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          // Status Badge
                           Container(
-                            width: 7,
-                            height: 7,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color(0xFF10B981),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: statusColor.withValues(alpha: 0.6)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: statusColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    user.state,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            user.state,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                          // Study Type
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              user.studyTypeTitle,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    // Study Type
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        user.studyTypeTitle,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
+                    const SizedBox(width: 4),
                     Icon(
                       _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                       color: Colors.white.withValues(alpha: 0.8),
@@ -280,11 +310,21 @@ class _StudentIdCardState extends State<StudentIdCard> {
                   ],
                 ),
 
-                // Expanded Section: Specialization, Agreements, QR Pass Button
+                // Expanded Section: Status details, Specialization, Agreements, QR Pass Button
                 if (_isExpanded) ...[
                   const SizedBox(height: 14),
                   Divider(color: Colors.white.withValues(alpha: 0.25), height: 1),
                   const SizedBox(height: 12),
+
+                  if (!widget.isGuest && (user.formattedStateStart != null || user.statusKind != StudentStatusKind.studying)) ...[
+                    _buildInfoRow(
+                      'Статус',
+                      user.formattedStateStart != null
+                          ? '${user.state} (с ${user.formattedStateStart})'
+                          : user.state,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
 
                   if (user.specializationTitle != null && user.specializationTitle!.isNotEmpty) ...[
                     _buildInfoRow('Специализация', user.specializationTitle!),

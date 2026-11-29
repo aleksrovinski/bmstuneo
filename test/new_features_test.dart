@@ -175,6 +175,84 @@ void main() {
       expect(find.text('Обучается'), findsOneWidget);
       expect(find.text('Платная основа'), findsOneWidget);
     });
+
+    test('Normalizes non-breaking space in academic leave state and formats stateStart', () {
+      final json = {
+        'lastName': 'Иванов',
+        'firstName': 'Иван',
+        'middleName': 'Иванович',
+        'groupTitle': 'ИУ7-31Б',
+        'groupUuid': 'group-iu7',
+        'stageUuid': 'stage-iu7',
+        'cardNumber': '25И001',
+        'semester': 3,
+        'state': 'В\u00a0академическом отпуске',
+        'stateStart': '11.17.2026',
+        'stages': [
+          {
+            'uuid': 'stage-iu7',
+            'alias': 'stage.bachelor',
+            'groupTitle': 'ИУ7-31Б',
+            'groupUuid': 'group-iu7',
+            'semester': 3,
+            'state': 'В\u00a0академическом отпуске',
+            'stateStart': '11.17.2026',
+          }
+        ],
+      };
+
+      final profile = UserProfile.fromJson(json);
+      expect(profile.state, 'В академическом отпуске');
+      expect(profile.statusKind, StudentStatusKind.academicLeave);
+      expect(profile.isAcademicLeave, isTrue);
+      expect(profile.formattedStateStart, '17.11.2026');
+      expect(profile.stages.single.state, 'В академическом отпуске');
+      expect(profile.stages.single.stateStart, '11.17.2026');
+
+      final roundTrip = UserProfile.fromJson(profile.toJson());
+      expect(roundTrip.state, 'В академическом отпуске');
+      expect(roundTrip.formattedStateStart, '17.11.2026');
+    });
+
+    testWidgets('StudentIdCard renders academic leave badge in amber and expands with start date', (tester) async {
+      final profile = UserProfile(
+        lastName: 'Иванов',
+        firstName: 'Иван',
+        middleName: 'Иванович',
+        groupTitle: 'ИУ7-31Б',
+        groupUuid: 'group-iu7',
+        stageUuid: 'stage-iu7',
+        cardNumber: '25И001',
+        semester: 3,
+        studyType: 'studytype.paid',
+        state: 'В академическом отпуске',
+        stateStart: '11.17.2026',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StudentIdCard(user: profile),
+          ),
+        ),
+      );
+
+      expect(find.text('В академическом отпуске'), findsOneWidget);
+      final amberDot = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).shape == BoxShape.circle &&
+            (w.decoration! as BoxDecoration).color == const Color(0xFFF59E0B),
+      );
+      expect(amberDot, findsOneWidget);
+
+      await tester.tap(find.byType(StudentIdCard));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Статус'), findsOneWidget);
+      expect(find.text('В академическом отпуске (с 17.11.2026)'), findsOneWidget);
+    });
   });
 
   group('ProgressProvider GPA & Scholarship Analytics Tests', () {

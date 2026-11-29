@@ -145,10 +145,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          await sched.refresh();
-          if (auth.isFullAuth && user?.stageUuid != null) {
-            await Future.wait([prog.refresh(), fv.refresh()]);
-          }
+          await Future.wait([
+            sched.refresh(),
+            if (auth.isFullAuth) auth.refreshProfile(),
+            if (auth.isFullAuth && user?.stageUuid != null) ...[
+              prog.refresh(),
+              fv.refresh(),
+            ],
+          ]);
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
