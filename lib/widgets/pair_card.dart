@@ -12,10 +12,24 @@ class PairCard extends StatelessWidget {
   final bool isCurrent;
   final VoidCallback? onDelete;
 
+  /// Hides this LKS pair from the schedule, home screen and widget.
+  final VoidCallback? onHide;
+
+  /// Set for a pair the student hid: the card is dimmed and offers to bring it back.
+  final VoidCallback? onRestore;
+
   /// The day this pair takes place; homework due at it is shown on the card.
   final DateTime? date;
 
-  const PairCard({super.key, required this.lesson, this.isCurrent = false, this.onDelete, this.date});
+  const PairCard({
+    super.key,
+    required this.lesson,
+    this.isCurrent = false,
+    this.onDelete,
+    this.onHide,
+    this.onRestore,
+    this.date,
+  });
 
   Color _getTypeColor(String type) {
     switch (type.toLowerCase()) {
@@ -63,7 +77,7 @@ class PairCard extends StatelessWidget {
         ? const <HomeworkNote>[]
         : homework.pendingFor(lesson.disciplineTitle).where((n) => n.isFor(lesson, day)).toList();
 
-    return Container(
+    final card = Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: isCurrent ? scheme.primaryContainer.withValues(alpha: 0.55) : scheme.surfaceContainerLow,
@@ -207,11 +221,27 @@ class PairCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.delete_outline_rounded, size: 20, color: scheme.error),
                   ),
+                if (onRestore != null)
+                  IconButton(
+                    onPressed: onRestore,
+                    tooltip: 'Вернуть пару',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.visibility_outlined, size: 20, color: scheme.primary),
+                  )
+                else if (onHide != null && !lesson.isCustom)
+                  IconButton(
+                    onPressed: onHide,
+                    tooltip: 'Скрыть пару',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.visibility_off_outlined, size: 20, color: scheme.onSurfaceVariant),
+                  ),
               ],
             ),
           ],
         ),
       ),
     );
+    // A hidden pair stays readable but clearly set aside
+    return onRestore == null ? card : Opacity(opacity: 0.55, child: card);
   }
 }

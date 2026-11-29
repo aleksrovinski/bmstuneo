@@ -23,9 +23,15 @@ class ScheduleProvider with ChangeNotifier {
   final bool isPrimary;
 
   static const _customLessonsKey = 'bmstu_custom_lessons_v1';
+
+  /// Pairs the student hid, per group: {groupUuid: [ScheduleLesson.hideKey, ...]}.
+  /// A preference like the student's own lessons, so it goes into the device backup.
+  static const hiddenLessonsKey = 'bmstu_hidden_lessons_v1';
   CurrentWeek? _currentWeek;
   List<ScheduleLesson> _lessons = [];
   List<ScheduleLesson> _customLessons = [];
+  Map<String, Set<String>> _hidden = {};
+  Future<void>? _hiddenLoaded;
   String _currentGroupUuid = '';
   String _currentGroupTitle = '';
   int? _selectedSubgroup;
@@ -46,6 +52,7 @@ class ScheduleProvider with ChangeNotifier {
       _selectedDay = 1; // Mon if Sunday
     }
     loadCustomLessons();
+    loadHiddenLessons();
     _restoreCachedWeek();
   }
 
@@ -72,13 +79,85 @@ class ScheduleProvider with ChangeNotifier {
   }
 
   List<ScheduleLesson> get rawLessons => List.unmodifiable(_lessons);
+  /// What the student sees everywhere (schedule, home, widget, Live Update):
+  /// the LKS pairs of their subgroup without the hidden ones, plus their own lessons.
   List<ScheduleLesson> get allLessons => [
-        ..._lessons.where((l) => l.matchesSubgroup(effectiveSubgroup)),
+        ..._groupLessons.where((l) => !_isHidden(l)),
         ..._customLessons,
       ];
 
   @visibleForTesting
   set lessonsForTest(List<ScheduleLesson> lessons) => _lessons = lessons;
+
+  Iterable<ScheduleLesson> get _groupLessons => _lessons.where((l) => l.matchesSubgroup(effectiveSubgroup));
+
+  Set<String> get _hiddenKeys => _hidden[_currentGroupUuid] ?? const {};
+  bool _isHidden(ScheduleLesson lesson) => !lesson.isCustom && _hiddenKeys.contains(lesson.hideKey);
+
+  /// The pairs of the current group the student hid (in their subgroup).
+  List<ScheduleLesson> get hiddenLessons => _groupLessons.where(_isHidden).toList();
+
+  /// Hidden pairs of [day], filtered by weeks like [getLessonsForDay].
+  List<ScheduleLesson> hiddenLessonsForDay(int day, String weekFilter) =>
+      _filterDay(hiddenLessons, day, weekFilter);
+
+  /// Loads the hidden pairs once; [loadSchedule] waits for it, so the background
+  /// widget refresh respects them too.
+  Future<void> loadHiddenLessons() => _hiddenLoaded ??= _loadHiddenLessons();
+
+  Future<void> _loadHiddenLessons() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(hiddenLessonsKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      _hidden = {
+        for (final entry in decoded.entries) entry.key: (entry.value as List).map((k) => k.toString()).toSet(),
+      };
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[ScheduleProvider] Failed to load hidden pairs: $e');
+    }
+  }
+
+  Future<void> hideLesson(ScheduleLesson lesson) async {
+    if (lesson.isCustom) return;
+    await loadHiddenLessons();
+    (_hidden[_currentGroupUuid] ??= {}).add(lesson.hideKey);
+    notifyListeners();
+    await _saveHidden();
+  }
+
+  Future<void> unhideLesson(ScheduleLesson lesson) async {
+    await loadHiddenLessons();
+    final keys = _hidden[_currentGroupUuid];
+    if (keys == null || !keys.remove(lesson.hideKey)) return;
+    if (keys.isEmpty) _hidden.remove(_currentGroupUuid);
+    notifyListeners();
+    await _saveHidden();
+  }
+
+  /// Shows every hidden pair of the current group again.
+  Future<void> unhideAll() async {
+    await loadHiddenLessons();
+    if (_hidden.remove(_currentGroupUuid) == null) return;
+    notifyListeners();
+    await _saveHidden();
+  }
+
+  Future<void> _saveHidden() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_hidden.isEmpty) {
+        await prefs.remove(hiddenLessonsKey);
+      } else {
+        await prefs.setString(hiddenLessonsKey, jsonEncode({
+          for (final entry in _hidden.entries) entry.key: entry.value.toList(),
+        }));
+      }
+    } catch (e) {
+      debugPrint('[ScheduleProvider] Failed to save hidden pairs: $e');
+    }
+  }
   List<ScheduleLesson> get customLessons => _customLessons;
   String get currentGroupUuid => _currentGroupUuid;
   String get currentGroupTitle => _currentGroupTitle;
@@ -309,6 +388,8 @@ class ScheduleProvider with ChangeNotifier {
       _loadedSubgroupForUuid = null;
     }
 
+    await loadHiddenLessons();
+
     if (isPrimary && groupUuid.isNotEmpty && _loadedSubgroupForUuid != groupUuid) {
       _selectedSubgroup = await loadSavedSubgroup(groupUuid);
       _loadedSubgroupForUuid = groupUuid;
@@ -465,8 +546,10 @@ class ScheduleProvider with ChangeNotifier {
     return filtered;
   }
 
-  List<ScheduleLesson> getLessonsForDay(int day, String weekFilter) {
-    final dayLessons = allLessons.where((l) => l.day == day).toList();
+  List<ScheduleLesson> getLessonsForDay(int day, String weekFilter) => _filterDay(allLessons, day, weekFilter);
+
+  List<ScheduleLesson> _filterDay(List<ScheduleLesson> lessons, int day, String weekFilter) {
+    final dayLessons = lessons.where((l) => l.day == day).toList();
 
     List<ScheduleLesson> filtered;
     if (weekFilter == 'all') {

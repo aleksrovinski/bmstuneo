@@ -128,6 +128,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _pickPrimaryGroup,
             ),
             if (sched.hasSubgroups) _buildSubgroupTile(context, sched),
+            if (sched.hiddenLessons.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.visibility_off_outlined),
+                title: Text('Скрытые пары: ${sched.hiddenLessons.length}'),
+                subtitle: const Text('Не видны в расписании, на главной и в виджете'),
+                trailing: TextButton(onPressed: () => _unhideAll(sched), child: const Text('Вернуть все')),
+              ),
             if (auth.hasPrimaryOverride)
               ListTile(
                 leading: const Icon(Icons.undo_rounded),
@@ -239,6 +246,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // The password isn't kept anywhere to save it from: ask for it once more.
     // The login form has "Сохранить пароль" ticked by default.
     await LoginScreen.showReauth(context);
+  }
+
+  Future<void> _unhideAll(ScheduleProvider sched) async {
+    final count = sched.hiddenLessons.length;
+    await sched.unhideAll();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Пары снова видны: $count')),
+    );
   }
 
   String _syncLine(bool? isLive, DateTime? updated, DateFormat format, String count) {

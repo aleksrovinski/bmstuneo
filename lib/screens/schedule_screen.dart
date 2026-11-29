@@ -34,6 +34,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   /// Another group the student is looking at; the primary group stays as it is.
   ScheduleProvider? _browse;
 
+  /// Hidden pairs are listed (dimmed, with "Вернуть") under the day's pairs.
+  bool _showHidden = false;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +82,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         );
       }
     }
+  }
+
+  /// Hides an LKS pair right away; the snackbar offers to undo it.
+  Future<void> _hideLesson(ScheduleProvider sched, ScheduleLesson lesson) async {
+    await sched.hideLesson(lesson);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('«${lesson.disciplineTitle}» скрыта. Вернуть можно внизу дня или в настройках'),
+        action: SnackBarAction(label: 'Отменить', onPressed: () => sched.unhideLesson(lesson)),
+      ),
+    );
   }
 
   Future<void> _confirmDeleteLesson(
@@ -344,43 +360,79 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     onPageChanged: (index) => sched.setSelectedDay(index + 1),
                     itemBuilder: (context, index) {
                       final dayLessons = sched.getLessonsForDay(index + 1, sched.selectedWeekFilter);
+                      final hiddenLessons = sched.hiddenLessonsForDay(index + 1, sched.selectedWeekFilter);
+                      final hiddenToggle = hiddenLessons.isEmpty
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: () => setState(() => _showHidden = !_showHidden),
+                                  icon: Icon(_showHidden ? Icons.expand_less_rounded : Icons.visibility_off_outlined, size: 18),
+                                  label: Text(_showHidden
+                                      ? 'Свернуть скрытые пары'
+                                      : 'Скрытые пары (${hiddenLessons.length})'),
+                                ),
+                              ),
+                            );
+                      final hiddenCards = [
+                        ?hiddenToggle,
+                        if (_showHidden)
+                          for (final lesson in hiddenLessons)
+                            PairCard(
+                              lesson: lesson,
+                              date: monday.plusDays(index),
+                              onRestore: () => sched.unhideLesson(lesson),
+                            ),
+                      ];
 
                       return RefreshIndicator(
                         onRefresh: () => sched.refresh(),
                         child: dayLessons.isEmpty
                             ? ListView(
                                 physics: const AlwaysScrollableScrollPhysics(),
-                                padding: const EdgeInsets.fromLTRB(32, 72, 32, 80),
+                                padding: const EdgeInsets.fromLTRB(0, 72, 0, 80),
                                 children: [
-                                  Icon(Icons.event_available_rounded, size: 48, color: scheme.onSurfaceVariant.withValues(alpha: 0.4)),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Пар нет',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                                    child: Column(
+                                      children: [
+                                        Icon(Icons.event_available_rounded, size: 48, color: scheme.onSurfaceVariant.withValues(alpha: 0.4)),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Пар нет',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          sched.effectiveSubgroup != null
+                                              ? 'Проверьте фильтр недели или подгруппы, либо добавьте своё занятие кнопкой +'
+                                              : 'Проверьте фильтр недели или добавьте своё занятие кнопкой +',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    sched.effectiveSubgroup != null
-                                        ? 'Проверьте фильтр недели или подгруппы, либо добавьте своё занятие кнопкой +'
-                                        : 'Проверьте фильтр недели или добавьте своё занятие кнопкой +',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-                                  ),
+                                  if (hiddenCards.isNotEmpty) const SizedBox(height: 16),
+                                  ...hiddenCards,
                                 ],
                               )
-                            : ListView.builder(
+                            : ListView(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 padding: const EdgeInsets.fromLTRB(0, 4, 0, 88),
-                                itemCount: dayLessons.length,
-                                itemBuilder: (context, lessonIdx) {
-                                  final lesson = dayLessons[lessonIdx];
-                                  return PairCard(
-                                    lesson: lesson,
-                                    date: monday.plusDays(index),
-                                    onDelete: lesson.isCustom ? () => _confirmDeleteLesson(context, lesson) : null,
-                                  );
-                                },
+                                children: [
+                                  for (final lesson in dayLessons)
+                                    PairCard(
+                                      lesson: lesson,
+                                      date: monday.plusDays(index),
+                                      onDelete: lesson.isCustom ? () => _confirmDeleteLesson(context, lesson) : null,
+                                      onHide: lesson.isCustom ? null : () => _hideLesson(sched, lesson),
+                                    ),
+                                  ...hiddenCards,
+                                ],
                               ),
                       );
                     },

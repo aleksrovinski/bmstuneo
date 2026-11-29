@@ -123,6 +123,14 @@ class ScheduleLesson {
     return isDenominator;
   }
 
+  /// Identifies this pair in the timetable for "Скрыть пару": the same slot, weeks,
+  /// discipline, type and subgroups, so it survives a schedule reload (LKS gives no
+  /// stable id). Numerator/denominator spellings are normalized.
+  String get hideKey {
+    final weeks = isEveryWeek ? 'all' : (isNumerator ? 'ch' : (isDenominator ? 'zn' : week));
+    return [day, time, weeks, actType, disciplineTitle.trim(), (subgroups.toList()..sort()).join(',')].join('|');
+  }
+
   bool matchesSubgroup(int? subgroup) {
     if (subgroup == null || subgroup <= 0 || subgroups.isEmpty) return true;
     return subgroups.contains(subgroup);
