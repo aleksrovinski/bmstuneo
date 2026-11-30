@@ -27,11 +27,15 @@ class ScheduleProvider with ChangeNotifier {
   /// Pairs the student hid, per group: {groupUuid: [ScheduleLesson.hideKey, ...]}.
   /// A preference like the student's own lessons, so it goes into the device backup.
   static const hiddenLessonsKey = 'bmstu_hidden_lessons_v1';
+
+  /// LKS pairs the student corrected, per group: {groupUuid: {original hideKey: lesson JSON}}.
+  static const editedLessonsKey = 'bmstu_edited_lessons_v1';
   CurrentWeek? _currentWeek;
   List<ScheduleLesson> _lessons = [];
   List<ScheduleLesson> _customLessons = [];
   Map<String, Set<String>> _hidden = {};
-  Future<void>? _hiddenLoaded;
+  Map<String, Map<String, ScheduleLesson>> _edited = {};
+  bool _localChangesLoaded = false;
   String _currentGroupUuid = '';
   String _currentGroupTitle = '';
   int? _selectedSubgroup;
@@ -52,7 +56,7 @@ class ScheduleProvider with ChangeNotifier {
       _selectedDay = 1; // Mon if Sunday
     }
     loadCustomLessons();
-    loadHiddenLessons();
+    loadLocalChanges();
     _restoreCachedWeek();
   }
 
@@ -89,7 +93,11 @@ class ScheduleProvider with ChangeNotifier {
   @visibleForTesting
   set lessonsForTest(List<ScheduleLesson> lessons) => _lessons = lessons;
 
-  Iterable<ScheduleLesson> get _groupLessons => _lessons.where((l) => l.matchesSubgroup(effectiveSubgroup));
+  /// The group's LKS pairs in the student's subgroup, with their edits applied.
+  Iterable<ScheduleLesson> get _groupLessons {
+    final edits = _edited[_currentGroupUuid] ?? const {};
+    return _lessons.where((l) => l.matchesSubgroup(effectiveSubgroup)).map((l) => edits[l.hideKey] ?? l);
+  }
 
   Set<String> get _hiddenKeys => _hidden[_currentGroupUuid] ?? const {};
   bool _isHidden(ScheduleLesson lesson) => !lesson.isCustom && _hiddenKeys.contains(lesson.hideKey);
@@ -101,46 +109,142 @@ class ScheduleProvider with ChangeNotifier {
   List<ScheduleLesson> hiddenLessonsForDay(int day, String weekFilter) =>
       _filterDay(hiddenLessons, day, weekFilter);
 
-  /// Loads the hidden pairs once; [loadSchedule] waits for it, so the background
-  /// widget refresh respects them too.
-  Future<void> loadHiddenLessons() => _hiddenLoaded ??= _loadHiddenLessons();
+  /// Loads the hidden and edited pairs once; [loadSchedule] waits for it, so the
+  /// background widget refresh respects them too.
+  ///
+  /// Remembers that they are loaded, not a Future of it: a Future runs its listeners in
+  /// the zone it was created in (in widget tests, possibly one that no longer runs).
+  /// Loading twice at start is harmless.
+  Future<void> loadLocalChanges() async {
+    if (_localChangesLoaded) return;
+    await _loadLocalChanges();
+    _localChangesLoaded = true;
+  }
 
-  Future<void> _loadHiddenLessons() async {
+  Future<void> _loadLocalChanges() async {
+    final SharedPreferences prefs;
     try {
-      final raw = (await SharedPreferences.getInstance()).getString(hiddenLessonsKey);
-      if (raw == null || raw.isEmpty) return;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      _hidden = {
-        for (final entry in decoded.entries) entry.key: (entry.value as List).map((k) => k.toString()).toSet(),
-      };
-      notifyListeners();
+      prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      // Like the other loaders: no preferences means nothing hidden or edited
+      debugPrint('[ScheduleProvider] Failed to read local changes: $e');
+      return;
+    }
+    var changed = false;
+    try {
+      final raw = prefs.getString(hiddenLessonsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        _hidden = {
+          for (final entry in decoded.entries) entry.key: (entry.value as List).map((k) => k.toString()).toSet(),
+        };
+        changed = true;
+      }
     } catch (e) {
       debugPrint('[ScheduleProvider] Failed to load hidden pairs: $e');
+    }
+    try {
+      final raw = prefs.getString(editedLessonsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        _edited = {
+          for (final group in decoded.entries)
+            group.key: {
+              for (final edit in (group.value as Map<String, dynamic>).entries)
+                edit.key: ScheduleLesson.fromJson(edit.value as Map<String, dynamic>),
+            },
+        };
+        changed = true;
+      }
+    } catch (e) {
+      debugPrint('[ScheduleProvider] Failed to load edited pairs: $e');
+    }
+    if (changed) notifyListeners();
+  }
+
+  /// Saves the student's changes to [original], a pair as shown in the schedule.
+  /// Their own lesson is replaced; an LKS pair keeps its place in the timetable data
+  /// and is shown with [edited]'s fields instead until [resetLesson].
+  Future<void> editLesson(ScheduleLesson original, ScheduleLesson edited) async {
+    if (original.isCustom) {
+      final index = _customLessons.indexWhere((l) => l.id == original.id);
+      if (index < 0) return;
+      _customLessons[index] = ScheduleLesson.fromJson({...edited.toJson(), 'id': original.id, 'isCustom': true});
+      await _saveCustomLessons();
+    } else {
+      await loadLocalChanges();
+      final key = original.hideKey;
+      (_edited[_currentGroupUuid] ??= {})[key] = ScheduleLesson.fromJson({
+        ...edited.toJson(),
+        'id': null,
+        'isCustom': false,
+        // What the form doesn't edit stays as LKS has it
+        'subgroups': original.subgroups,
+        'subgroupCount': original.subgroupCount,
+        'streamName': original.streamName,
+        'isStream': original.isStream,
+        'editedFrom': key,
+      });
+      await _saveEdited();
+    }
+    notifyListeners();
+    _syncWidget();
+  }
+
+  /// Shows an edited LKS pair as LKS has it again.
+  Future<void> resetLesson(ScheduleLesson lesson) async {
+    final key = lesson.editedFrom;
+    if (key == null) return;
+    await loadLocalChanges();
+    final edits = _edited[_currentGroupUuid];
+    if (edits == null || edits.remove(key) == null) return;
+    if (edits.isEmpty) _edited.remove(_currentGroupUuid);
+    notifyListeners();
+    _syncWidget();
+    await _saveEdited();
+  }
+
+  Future<void> _saveEdited() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_edited.isEmpty) {
+        await prefs.remove(editedLessonsKey);
+      } else {
+        await prefs.setString(editedLessonsKey, jsonEncode({
+          for (final group in _edited.entries)
+            group.key: {for (final edit in group.value.entries) edit.key: edit.value.toJson()},
+        }));
+      }
+    } catch (e) {
+      debugPrint('[ScheduleProvider] Failed to save edited pairs: $e');
     }
   }
 
   Future<void> hideLesson(ScheduleLesson lesson) async {
     if (lesson.isCustom) return;
-    await loadHiddenLessons();
+    await loadLocalChanges();
     (_hidden[_currentGroupUuid] ??= {}).add(lesson.hideKey);
     notifyListeners();
+    _syncWidget();
     await _saveHidden();
   }
 
   Future<void> unhideLesson(ScheduleLesson lesson) async {
-    await loadHiddenLessons();
+    await loadLocalChanges();
     final keys = _hidden[_currentGroupUuid];
     if (keys == null || !keys.remove(lesson.hideKey)) return;
     if (keys.isEmpty) _hidden.remove(_currentGroupUuid);
     notifyListeners();
+    _syncWidget();
     await _saveHidden();
   }
 
   /// Shows every hidden pair of the current group again.
   Future<void> unhideAll() async {
-    await loadHiddenLessons();
+    await loadLocalChanges();
     if (_hidden.remove(_currentGroupUuid) == null) return;
     notifyListeners();
+    _syncWidget();
     await _saveHidden();
   }
 
@@ -388,7 +492,7 @@ class ScheduleProvider with ChangeNotifier {
       _loadedSubgroupForUuid = null;
     }
 
-    await loadHiddenLessons();
+    await loadLocalChanges();
 
     if (isPrimary && groupUuid.isNotEmpty && _loadedSubgroupForUuid != groupUuid) {
       _selectedSubgroup = await loadSavedSubgroup(groupUuid);

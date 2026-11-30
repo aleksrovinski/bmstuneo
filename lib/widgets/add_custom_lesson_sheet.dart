@@ -4,17 +4,21 @@ import '../models/schedule_lesson.dart';
 class AddCustomLessonSheet extends StatefulWidget {
   final int initialDay;
 
+  /// The pair being edited (the student's own lesson or one from LKS); null adds a new one.
+  final ScheduleLesson? existing;
+
   const AddCustomLessonSheet({
     super.key,
     required this.initialDay,
+    this.existing,
   });
 
-  static Future<ScheduleLesson?> show(BuildContext context, {int initialDay = 1}) {
+  static Future<ScheduleLesson?> show(BuildContext context, {int initialDay = 1, ScheduleLesson? existing}) {
     return showModalBottomSheet<ScheduleLesson>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddCustomLessonSheet(initialDay: initialDay),
+      builder: (_) => AddCustomLessonSheet(initialDay: existing?.day ?? initialDay, existing: existing),
     );
   }
 
@@ -47,10 +51,60 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
 
   static const List<String> _daysShort = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
 
+  // What the room and teacher fields showed when an existing pair was opened: if the
+  // student leaves them as they were, the pair keeps its LKS rooms and teachers
+  // (with their ids, so the teacher's card still opens)
+  String _initialRoom = '';
+  String _initialTeacher = '';
+
+  bool get _isEditing => widget.existing != null;
+
   @override
   void initState() {
     super.initState();
     _selectedDay = widget.initialDay.clamp(1, 7);
+    final existing = widget.existing;
+    if (existing != null) _fillFrom(existing);
+  }
+
+  void _fillFrom(ScheduleLesson lesson) {
+    _titleController.text = lesson.disciplineTitle;
+    // Not the "—" / "Кафедра" placeholders the card shows for an empty list
+    _initialRoom = lesson.audiences.isEmpty ? '' : lesson.audiencesFormatted;
+    _initialTeacher = lesson.teachers.isEmpty ? '' : lesson.teachersFormatted;
+    _roomController.text = _initialRoom;
+    _teacherController.text = _initialTeacher;
+    _selectedActType = lesson.actType;
+    _selectedWeek = lesson.isEveryWeek ? 'all' : (lesson.isNumerator ? 'ch' : (lesson.isDenominator ? 'zn' : 'all'));
+
+    // A standard slot is picked as a pair number, anything else as its own time
+    final slot = lesson.time - 1;
+    if (slot >= 0 &&
+        slot < _pairTimes.length &&
+        _pairTimes[slot]['start'] == lesson.startTime &&
+        _pairTimes[slot]['end'] == lesson.endTime) {
+      _selectedPair = lesson.time;
+      _isCustomTime = false;
+    } else {
+      final start = _parseTime(lesson.startTime);
+      final end = _parseTime(lesson.endTime);
+      if (start != null && end != null) {
+        _isCustomTime = true;
+        _customStartTime = start;
+        _customEndTime = end;
+      } else if (lesson.time >= 1 && lesson.time <= _pairTimes.length) {
+        _selectedPair = lesson.time;
+      }
+    }
+  }
+
+  static TimeOfDay? _parseTime(String text) {
+    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(text.trim());
+    if (match == null) return null;
+    final hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    if (hour > 23 || minute > 59) return null;
+    return TimeOfDay(hour: hour, minute: minute);
   }
 
   @override
@@ -123,9 +177,10 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
     final roomText = _roomController.text.trim();
     final teacherText = _teacherController.text.trim();
 
+    final existing = widget.existing;
     final lesson = ScheduleLesson(
-      id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
-      isCustom: true,
+      id: existing?.id ?? 'custom_${DateTime.now().millisecondsSinceEpoch}',
+      isCustom: existing?.isCustom ?? true,
       day: _selectedDay,
       time: pairNumber,
       startTime: startStr,
@@ -133,10 +188,14 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
       week: _selectedWeek,
       disciplineTitle: title,
       actType: _selectedActType,
-      audiences: roomText.isNotEmpty
-          ? [ScheduleAudience(name: roomText)]
-          : [],
-      teachers: teacherText.isNotEmpty
+      audiences: existing != null && roomText == _initialRoom
+          ? existing.audiences
+          : roomText.isNotEmpty
+              ? [ScheduleAudience(name: roomText)]
+              : [],
+      teachers: existing != null && teacherText == _initialTeacher
+          ? existing.teachers
+          : teacherText.isNotEmpty
           ? [
               ScheduleTeacher(
                 firstName: '',
@@ -197,7 +256,9 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'Добавить своё занятие',
+                  !_isEditing
+                      ? 'Добавить своё занятие'
+                      : (widget.existing!.isCustom ? 'Изменить своё занятие' : 'Изменить пару'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -206,6 +267,14 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                 ),
               ],
             ),
+            if (_isEditing && !widget.existing!.isCustom) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Изменения видны только в этом приложении, в ЛКС пара останется прежней. '
+                'Вернуть её как в ЛКС можно в меню пары',
+                style: TextStyle(fontSize: 12.5, color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
             const SizedBox(height: 18),
 
             // 1. Discipline Name
@@ -694,8 +763,8 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
               child: FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.check_rounded, size: 20),
-                label: const Text(
-                  'Добавить занятие',
+                label: Text(
+                  _isEditing ? 'Сохранить' : 'Добавить занятие',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 style: FilledButton.styleFrom(

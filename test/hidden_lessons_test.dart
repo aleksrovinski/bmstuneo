@@ -42,7 +42,7 @@ ScheduleLesson _lesson(
 /// A provider whose loading from preferences has finished.
 Future<ScheduleProvider> _provider(List<ScheduleLesson> lessons) async {
   final sched = ScheduleProvider(apiService: BmstuApiService());
-  await sched.loadHiddenLessons();
+  await sched.loadLocalChanges();
   sched.lessonsForTest = lessons;
   return sched;
 }
@@ -143,10 +143,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Физика'), findsOneWidget);
 
-    await tester.runAsync(() async {
-      await tester.tap(find.byTooltip('Скрыть пару').first);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tester.tap(find.byTooltip('Действия с парой').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Скрыть пару'));
     await tester.pumpAndSettle();
     expect(find.text('Физика'), findsNothing);
     expect(find.text('Матанализ'), findsOneWidget);

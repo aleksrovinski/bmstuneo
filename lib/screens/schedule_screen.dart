@@ -84,6 +84,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
+  /// Opens the pair in the form; an LKS pair is changed on this device only.
+  Future<void> _editLesson(ScheduleProvider sched, ScheduleLesson lesson) async {
+    final edited = await AddCustomLessonSheet.show(context, existing: lesson);
+    if (edited == null || !mounted) return;
+    await sched.editLesson(lesson, edited);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('«${edited.disciplineTitle}» сохранена')));
+  }
+
+  Future<void> _resetLesson(ScheduleProvider sched, ScheduleLesson lesson) async {
+    await sched.resetLesson(lesson);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Пара снова как в ЛКС')));
+  }
+
   /// Hides an LKS pair right away; the snackbar offers to undo it.
   Future<void> _hideLesson(ScheduleProvider sched, ScheduleLesson lesson) async {
     await sched.hideLesson(lesson);
@@ -430,6 +449,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                       date: monday.plusDays(index),
                                       onDelete: lesson.isCustom ? () => _confirmDeleteLesson(context, lesson) : null,
                                       onHide: lesson.isCustom ? null : () => _hideLesson(sched, lesson),
+                                      onEdit: () => _editLesson(sched, lesson),
+                                      onReset: lesson.isEdited ? () => _resetLesson(sched, lesson) : null,
                                     ),
                                   ...hiddenCards,
                                 ],

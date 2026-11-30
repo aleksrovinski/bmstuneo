@@ -15,6 +15,12 @@ class PairCard extends StatelessWidget {
   /// Hides this LKS pair from the schedule, home screen and widget.
   final VoidCallback? onHide;
 
+  /// Opens the form to change this pair (an LKS pair is changed on this device only).
+  final VoidCallback? onEdit;
+
+  /// Shows an edited LKS pair as LKS has it again.
+  final VoidCallback? onReset;
+
   /// Set for a pair the student hid: the card is dimmed and offers to bring it back.
   final VoidCallback? onRestore;
 
@@ -27,6 +33,8 @@ class PairCard extends StatelessWidget {
     this.isCurrent = false,
     this.onDelete,
     this.onHide,
+    this.onEdit,
+    this.onReset,
     this.onRestore,
     this.date,
   });
@@ -57,6 +65,14 @@ class PairCard extends StatelessWidget {
         return const Color(0xFF8B5CF6); // Purple
     }
   }
+
+  /// The "⋮" menu: (label, icon, action, destructive).
+  List<(String, IconData, VoidCallback, bool)> get _menuActions => [
+        if (onEdit != null) ('Изменить', Icons.edit_outlined, onEdit!, false),
+        if (lesson.isEdited && onReset != null) ('Вернуть как в ЛКС', Icons.restore_rounded, onReset!, false),
+        if (!lesson.isCustom && onHide != null) ('Скрыть пару', Icons.visibility_off_outlined, onHide!, false),
+        if (lesson.isCustom && onDelete != null) ('Удалить', Icons.delete_outline_rounded, onDelete!, true),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +184,17 @@ class PairCard extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (lesson.isEdited)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_note_rounded, size: 14, color: scheme.tertiary),
+                          const SizedBox(width: 4),
+                          Text('Изменено вами', style: TextStyle(fontSize: 11.5, color: scheme.tertiary, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
                   if (lesson.isStream && lesson.streamName != null)
                     Text(
                       'Поток: ${lesson.streamName}',
@@ -214,13 +241,6 @@ class PairCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.add_task_rounded, size: 20, color: scheme.onSurfaceVariant),
                   ),
-                if (lesson.isCustom && onDelete != null)
-                  IconButton(
-                    onPressed: onDelete,
-                    tooltip: 'Удалить своё занятие',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.delete_outline_rounded, size: 20, color: scheme.error),
-                  ),
                 if (onRestore != null)
                   IconButton(
                     onPressed: onRestore,
@@ -228,12 +248,26 @@ class PairCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.visibility_outlined, size: 20, color: scheme.primary),
                   )
-                else if (onHide != null && !lesson.isCustom)
-                  IconButton(
-                    onPressed: onHide,
-                    tooltip: 'Скрыть пару',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.visibility_off_outlined, size: 20, color: scheme.onSurfaceVariant),
+                else if (_menuActions.isNotEmpty)
+                  PopupMenuButton<VoidCallback>(
+                    tooltip: 'Действия с парой',
+                    icon: Icon(Icons.more_vert_rounded, size: 20, color: scheme.onSurfaceVariant),
+                    style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+                    onSelected: (action) => action(),
+                    itemBuilder: (context) => [
+                      for (final (label, icon, action, destructive) in _menuActions)
+                        PopupMenuItem(
+                          value: action,
+                          child: Row(
+                            children: [
+                              Icon(icon, size: 20, color: destructive ? scheme.error : scheme.onSurfaceVariant),
+                              const SizedBox(width: 12),
+                              // Menus are at most 280 px wide: long labels wrap instead of overflowing
+                              Flexible(child: Text(label, style: TextStyle(color: destructive ? scheme.error : null))),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ),

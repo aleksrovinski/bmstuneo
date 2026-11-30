@@ -94,6 +94,12 @@ class ScheduleLesson {
   final List<int> subgroups;
   final int subgroupCount;
 
+  /// Set on an LKS pair the student edited: the [hideKey] of the pair as LKS has it.
+  /// The edit is kept on the device and replaces that pair in the schedule.
+  final String? editedFrom;
+
+  bool get isEdited => editedFrom != null;
+
   ScheduleLesson({
     this.id,
     this.isCustom = false,
@@ -110,6 +116,7 @@ class ScheduleLesson {
     this.isStream = false,
     this.subgroups = const [],
     this.subgroupCount = 0,
+    this.editedFrom,
   });
 
   bool get isNumerator => week == 'ch' || week == 'numerator';
@@ -127,6 +134,9 @@ class ScheduleLesson {
   /// discipline, type and subgroups, so it survives a schedule reload (LKS gives no
   /// stable id). Numerator/denominator spellings are normalized.
   String get hideKey {
+    // An edited pair is still the same LKS pair: hiding it hides the original
+    final original = editedFrom;
+    if (original != null) return original;
     final weeks = isEveryWeek ? 'all' : (isNumerator ? 'ch' : (isDenominator ? 'zn' : week));
     return [day, time, weeks, actType, disciplineTitle.trim(), (subgroups.toList()..sort()).join(',')].join('|');
   }
@@ -210,6 +220,7 @@ class ScheduleLesson {
         'isStream': isStream,
         'subgroups': subgroups,
         'subgroupCount': subgroupCount,
+        if (editedFrom != null) 'editedFrom': editedFrom,
       };
 
   factory ScheduleLesson.fromJson(Map<String, dynamic> json) {
@@ -248,6 +259,7 @@ class ScheduleLesson {
       isStream: json['isStream'] as bool? ?? false,
       subgroups: subgroups,
       subgroupCount: (json['subgroupCount'] as num?)?.toInt() ?? 0,
+      editedFrom: json['editedFrom'] as String?,
     );
   }
 }
