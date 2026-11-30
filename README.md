@@ -60,6 +60,7 @@ app/
 ├── tool/                утилиты: обновление каталога групп, тестовые push
 ├── server/              сервер тихих push-уведомлений (Dart) — см. server/README.md
 │   └── deploy/          развёртывание сервера и сайта на VPS, публикация APK
+├── docs/store/          подготовка к публикации в App Store
 └── .github/workflows/   CI: анализ и тесты
 ```
 
@@ -139,12 +140,11 @@ flutter run -t lib/main_demo.dart
 
 ```bash
 flutter build apk --release --dart-define=PUSH_SERVER_URL=https://bmstuneo.xyz
-flutter build appbundle --release --dart-define=PUSH_SERVER_URL=https://bmstuneo.xyz
 ```
 
 `key.properties` и `*.jks` исключены из git. На CI вместо файла можно задать переменные окружения
 `CM_KEYSTORE_PATH`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD`. Без ключа APK
-подписывается debug-ключом, а сборка AAB завершается ошибкой.
+подписывается debug-ключом.
 
 Приложение обновляется с сайта: раз в 12 часов оно читает `https://bmstuneo.xyz/version.json` и
 предлагает новую версию, если `versionCode` больше установленного. Android ставит обновление
@@ -166,7 +166,7 @@ flutter build ipa --release --dart-define=PUSH_SERVER_URL=https://bmstuneo.xyz
 ```
 
 Готовый архив выгружается в TestFlight через Xcode Organizer или Transporter. Метаданные и
-прохождение модерации App Store — в [APP_STORE_SUBMISSION_GUIDE.md](APP_STORE_SUBMISSION_GUIDE.md).
+прохождение модерации App Store — в [docs/store/app-store.md](docs/store/app-store.md).
 
 ## Участие в разработке
 

@@ -70,8 +70,14 @@ class AppUpdater {
               receiveTimeout: const Duration(seconds: 30),
             ));
 
+  /// Only in the website APK: a plain build, or one with the `site` flavor. Builds with
+  /// another flavor are updated by whoever distributes them.
   static bool get isSupported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android && !AppMode.isDemo && kReleaseMode;
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      !AppMode.isDemo &&
+      kReleaseMode &&
+      (appFlavor == null || appFlavor == 'site');
 
   /// Returns a newer version, or null when up to date, offline or the manifest is broken.
   /// Without [force] it asks the website at most every [checkInterval] and ignores a

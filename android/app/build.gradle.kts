@@ -78,7 +78,7 @@ android {
     }
 }
 
-// An app bundle exists only to be uploaded to Google Play, so never produce a debug-signed one
+// An app bundle is only ever uploaded to a store, so never produce a debug-signed one
 gradle.taskGraph.whenReady {
     if (!hasReleaseSigning && allTasks.any { it.name == "bundleRelease" }) {
         throw GradleException(
@@ -87,6 +87,11 @@ gradle.taskGraph.whenReady {
         )
     }
 }
+
+// Optional build variants that live only on the release machine (not in the repository)
+extra["hasReleaseSigning"] = hasReleaseSigning
+val localVariants = file("local-variants.gradle")
+if (localVariants.exists()) apply(from = localVariants)
 
 kotlin {
     compilerOptions {
