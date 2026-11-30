@@ -60,7 +60,6 @@ app/
 ├── tool/                утилиты: обновление каталога групп, тестовые push
 ├── server/              сервер тихих push-уведомлений (Dart) — см. server/README.md
 │   └── deploy/          развёртывание сервера и сайта на VPS, публикация APK
-├── docs/store/          подготовка к публикации в App Store
 └── .github/workflows/   CI: анализ и тесты
 ```
 
@@ -165,8 +164,7 @@ server/deploy/publish-apk.sh root@HOST build/app/outputs/flutter-apk/app-release
 flutter build ipa --release --dart-define=PUSH_SERVER_URL=https://bmstuneo.xyz
 ```
 
-Готовый архив выгружается в TestFlight через Xcode Organizer или Transporter. Метаданные и
-прохождение модерации App Store — в [docs/store/app-store.md](docs/store/app-store.md).
+Готовый архив выгружается в TestFlight через Xcode Organizer или Transporter.
 
 ## Участие в разработке
 
