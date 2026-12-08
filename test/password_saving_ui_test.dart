@@ -12,6 +12,7 @@ import 'package:bmstu_neo/screens/login_screen.dart';
 import 'package:bmstu_neo/screens/settings_screen.dart';
 import 'package:bmstu_neo/services/auth_storage.dart';
 import 'package:bmstu_neo/services/bmstu_api_service.dart';
+import 'package:bmstu_neo/providers/language_provider.dart';
 
 // Accepts any login without the network, or rejects every one
 class _FakeApi extends BmstuApiService {
@@ -40,6 +41,7 @@ Widget _app(AuthProvider auth, BmstuApiService api, Widget home) => MultiProvide
         ChangeNotifierProvider(create: (_) => ScheduleProvider(apiService: api)),
         ChangeNotifierProvider(create: (_) => ProgressProvider(apiService: api)),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
       ],
       child: MaterialApp(home: home),
     );

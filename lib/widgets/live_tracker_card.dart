@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/schedule_provider.dart';
 import 'live_activity_settings_sheet.dart';
+import '../l10n/l10n.dart';
 
 class LiveTrackerCard extends StatefulWidget {
   const LiveTrackerCard({super.key});
@@ -150,7 +151,7 @@ class _LiveTrackerCardState extends State<LiveTrackerCard> {
                         ? theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.7)
                         : theme.colorScheme.onSurfaceVariant,
                   ),
-                  tooltip: 'Live Activity и виджет',
+                  tooltip: tr('Live Activity и виджет'),
                   onPressed: () => LiveActivitySettingsSheet.show(context),
                 ),
               ],

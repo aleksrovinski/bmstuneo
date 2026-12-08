@@ -5,6 +5,7 @@ import '../models/discipline_progress.dart';
 import '../models/sync_status.dart';
 import '../services/bmstu_api_service.dart';
 import '../services/cache_store.dart';
+import '../l10n/l10n.dart';
 
 enum DeadlineStatus {
   passed,
@@ -42,13 +43,13 @@ enum ScholarshipStatus {
   String get title {
     switch (this) {
       case ScholarshipStatus.excellent:
-        return 'Повышенная стипендия (ПГАС)';
+        return tr('Повышенная стипендия (ПГАС)');
       case ScholarshipStatus.good:
-        return 'Академическая стипендия (ГАС)';
+        return tr('Академическая стипендия (ГАС)');
       case ScholarshipStatus.atRisk:
-        return 'Без академической стипендии';
+        return tr('Без академической стипендии');
       case ScholarshipStatus.inProgress:
-        return 'Идёт учебный семестр';
+        return tr('Идёт учебный семестр');
     }
   }
 
@@ -263,7 +264,7 @@ class ProgressProvider with ChangeNotifier {
           lastUpdated: cachedTime ?? DateTime.now(),
           isLive: false,
           itemCount: _disciplines.length,
-          message: 'Офлайн-режим (сохранённая копия)',
+          message: tr('Офлайн-режим (сохранённая копия)'),
         );
         notifyListeners();
       }
@@ -316,10 +317,10 @@ class ProgressProvider with ChangeNotifier {
         isLive: false,
         itemCount: _disciplines.length,
         message: _disciplines.isNotEmpty
-            ? 'Офлайн-режим (сохранённая копия)'
-            : 'Сессия ЛКС устарела. Не удалось обновить прогресс.',
+            ? tr('Офлайн-режим (сохранённая копия)')
+            : tr('Сессия ЛКС устарела. Не удалось обновить прогресс.'),
       );
-      _errorMessage = _disciplines.isNotEmpty ? null : 'Сессия ЛКС устарела. Не удалось обновить прогресс.';
+      _errorMessage = _disciplines.isNotEmpty ? null : tr('Сессия ЛКС устарела. Не удалось обновить прогресс.');
       _isLoading = false;
       notifyListeners();
     } catch (e) {
@@ -339,8 +340,8 @@ class ProgressProvider with ChangeNotifier {
         isLive: false,
         itemCount: _disciplines.length,
         message: _disciplines.isNotEmpty
-            ? 'Офлайн-режим (сохранённая копия)'
-            : 'Ошибка обновления: $e',
+            ? tr('Офлайн-режим (сохранённая копия)')
+            : tr('Ошибка обновления: {0}', [e]),
       );
       _errorMessage = _disciplines.isNotEmpty ? null : e.toString().replaceAll('Exception: ', '');
       _isLoading = false;

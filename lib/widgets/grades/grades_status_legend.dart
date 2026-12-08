@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 class GradesStatusLegend extends StatelessWidget {
   const GradesStatusLegend({super.key});
@@ -23,31 +24,31 @@ class GradesStatusLegend extends StatelessWidget {
           children: [
             _buildLegendPill(
               icon: Icons.edit_note_rounded,
-              label: 'Выдано (ДЗ/ЛР)',
+              label: tr('Выдано (ДЗ/ЛР)'),
               color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 12),
             _buildLegendPill(
               icon: Icons.assignment_late_rounded,
-              label: 'Назначен (РК/КР)',
+              label: tr('Назначен (РК/КР)'),
               color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 12),
             _buildLegendPill(
               icon: Icons.check_circle_rounded,
-              label: 'Сдано / Зачтено',
+              label: tr('Сдано / Зачтено'),
               color: const Color(0xFF10B981),
             ),
             const SizedBox(width: 12),
             _buildLegendPill(
               icon: Icons.schedule_rounded,
-              label: 'В плане',
+              label: tr('В плане'),
               color: theme.colorScheme.outline,
             ),
             const SizedBox(width: 12),
             _buildLegendPill(
               icon: Icons.cancel_rounded,
-              label: 'Пропущено',
+              label: tr('Пропущено'),
               color: theme.colorScheme.error,
             ),
           ],

@@ -3,4 +3,21 @@
     <string name="app_name">BMSTU neo</string>
     <string name="widget_name">BMSTU neo • Расписание</string>
     <string name="widget_description">Виджет с расписанием на сегодня или завтра</string>
+    <string name="live_channel_name">Live Updates (Текущая и следующая пара)</string>
+    <string name="live_channel_description">Отображает текущую пару, время до конца и следующую пару в дни занятий</string>
+
+    <!-- Widget preview in the picker and its look before the first sync -->
+    <string name="widget_preview_group">МГТУ</string>
+    <string name="widget_preview_day">Расписание</string>
+    <string name="widget_preview_parity">Числ.</string>
+    <string name="widget_status_in_class">Идёт пара</string>
+    <string name="widget_preview_details">• Базы данных</string>
+    <string name="widget_loading">Загрузка расписания…</string>
+    <string name="widget_preview_empty">Пар нет! Можно отдыхать 🎉</string>
+    <string name="widget_tap_to_open">Нажмите для перехода в приложение</string>
+    <string name="widget_type_lec">Лек</string>
+    <string name="widget_type_sem">Сем</string>
+    <string name="widget_type_lab">Лаб</string>
+    <string name="widget_preview_title">Название дисциплины</string>
+    <string name="widget_preview_more">+ ещё пары в приложении →</string>
 </resources>

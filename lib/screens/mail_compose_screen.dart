@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/mail_message.dart';
 import '../providers/mail_provider.dart';
 import '../widgets/mail_common.dart';
+import '../l10n/l10n.dart';
 
 /// New letter, reply or forward. Pops with true once the letter is sent.
 class MailComposeScreen extends StatefulWidget {
@@ -41,11 +42,11 @@ class MailComposeScreen extends StatefulWidget {
   static MailDraft forwardDraft(MailMessage original) {
     final subject = original.subject;
     final lines = [
-      '---------- Пересланное письмо ----------',
-      if (original.from != null) 'От: ${original.from}',
-      if (original.date != null) 'Дата: ${mailFullDate(original.date!)}',
-      'Тема: $subject',
-      if (original.to.isNotEmpty) 'Кому: ${original.to.join(', ')}',
+      tr('---------- Пересланное письмо ----------'),
+      if (original.from != null) tr('От: {0}', [original.from]),
+      if (original.date != null) tr('Дата: {0}', [mailFullDate(original.date!)]),
+      tr('Тема: {0}', [subject]),
+      if (original.to.isNotEmpty) tr('Кому: {0}', [original.to.join(', ')]),
       '',
       original.text,
     ];
@@ -58,8 +59,8 @@ class MailComposeScreen extends StatefulWidget {
   }
 
   static String _quoteHeader(MailMessage m) {
-    final who = m.from?.toString() ?? 'отправитель';
-    return m.date == null ? '$who пишет:' : '${mailFullDate(m.date!)}, $who пишет:';
+    final who = m.from?.toString() ?? tr('отправитель');
+    return m.date == null ? tr('{0} пишет:', [who]) : tr('{0}, {1} пишет:', [mailFullDate(m.date!), who]);
   }
 
   @override
@@ -115,21 +116,21 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
     final cc = MailAddress.parseList(_showCc ? _cc.text : '');
     final invalid = [...to.invalid, ...cc.invalid];
     if (to.valid.isEmpty) {
-      setState(() => _error = 'Укажите адрес получателя');
+      setState(() => _error = tr('Укажите адрес получателя'));
       return;
     }
     if (invalid.isNotEmpty) {
-      setState(() => _error = 'Не похоже на адрес: ${invalid.join(', ')}');
+      setState(() => _error = tr('Не похоже на адрес: {0}', [invalid.join(', ')]));
       return;
     }
     if (_subject.text.trim().isEmpty) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Отправить без темы?'),
+          title: Text(tr('Отправить без темы?')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Отправить')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Отмена'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Отправить'))),
           ],
         ),
       );
@@ -167,11 +168,11 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Удалить черновик?'),
-        content: const Text('Письмо не отправлено, текст пропадёт.'),
+        title: Text(tr('Удалить черновик?')),
+        content: Text(tr('Письмо не отправлено, текст пропадёт.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Продолжить')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Продолжить'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Удалить'))),
         ],
       ),
     );
@@ -184,10 +185,10 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
     final mail = context.watch<MailProvider>();
     final forwarded = widget.initial?.forwardOf?.attachments ?? const <MailAttachment>[];
     final title = widget.initial?.replyingTo != null
-        ? 'Ответ'
+        ? tr('Ответ')
         : widget.initial?.forwardOf != null
-            ? 'Пересылка'
-            : 'Новое письмо';
+            ? tr('Пересылка')
+            : tr('Новое письмо');
 
     return PopScope(
       canPop: false,
@@ -208,7 +209,7 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
                       child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)),
                     )
                   : IconButton.filled(
-                      tooltip: 'Отправить',
+                      tooltip: tr('Отправить'),
                       onPressed: _send,
                       icon: const Icon(Icons.send_rounded),
                     ),
@@ -220,17 +221,17 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
           children: [
             if (mail.identity != null)
               _FieldRow(
-                label: 'От',
+                label: tr('От'),
                 child: Text(
                   mail.identity!.email,
                   style: TextStyle(fontSize: 15, color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
             _FieldRow(
-              label: 'Кому',
+              label: tr('Кому'),
               trailing: _showCc
                   ? null
-                  : TextButton(onPressed: () => setState(() => _showCc = true), child: const Text('Копия')),
+                  : TextButton(onPressed: () => setState(() => _showCc = true), child: Text(tr('Копия'))),
               child: TextField(
                 controller: _to,
                 enabled: !_sending,
@@ -238,29 +239,29 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration.collapsed(hintText: 'адрес@bmstu.ru, ещё@student.bmstu.ru'),
+                decoration: InputDecoration.collapsed(hintText: tr('адрес@bmstu.ru, ещё@student.bmstu.ru')),
               ),
             ),
             if (_showCc)
               _FieldRow(
-                label: 'Копия',
+                label: tr('Копия'),
                 child: TextField(
                   controller: _cc,
                   enabled: !_sending,
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration.collapsed(hintText: 'адреса через запятую'),
+                  decoration: InputDecoration.collapsed(hintText: tr('адреса через запятую')),
                 ),
               ),
             _FieldRow(
-              label: 'Тема',
+              label: tr('Тема'),
               child: TextField(
                 controller: _subject,
                 enabled: !_sending,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration.collapsed(hintText: 'тема письма'),
+                decoration: InputDecoration.collapsed(hintText: tr('тема письма')),
               ),
             ),
             if (_error != null)
@@ -299,7 +300,7 @@ class _MailComposeScreenState extends State<MailComposeScreen> {
                 keyboardType: TextInputType.multiline,
                 textCapitalization: TextCapitalization.sentences,
                 style: const TextStyle(fontSize: 15, height: 1.45),
-                decoration: const InputDecoration.collapsed(hintText: 'Текст письма'),
+                decoration: InputDecoration.collapsed(hintText: tr('Текст письма')),
               ),
             ),
           ],

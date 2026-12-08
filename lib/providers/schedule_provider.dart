@@ -9,6 +9,7 @@ import '../services/bmstu_groups_catalog.dart';
 import '../services/widget_sync_service.dart';
 import '../services/cache_store.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class ScheduleProvider with ChangeNotifier {
   static const _cachePrefix = 'cached_sched_v1_';
@@ -512,7 +513,7 @@ class ScheduleProvider with ChangeNotifier {
           lastUpdated: cachedTime ?? DateTime.now(),
           isLive: false,
           itemCount: _lessons.length,
-          message: 'Офлайн-режим (сохранённая копия)',
+          message: tr('Офлайн-режим (сохранённая копия)'),
         );
         notifyListeners();
       }
@@ -555,8 +556,8 @@ class ScheduleProvider with ChangeNotifier {
           isLive: false,
           itemCount: _lessons.length,
           message: _lessons.isNotEmpty
-              ? 'Офлайн-режим (сохранённая копия)'
-              : 'Расписание не найдено',
+              ? tr('Офлайн-режим (сохранённая копия)')
+              : tr('Расписание не найдено'),
         );
       }
 
@@ -584,8 +585,8 @@ class ScheduleProvider with ChangeNotifier {
         isLive: false,
         itemCount: _lessons.length,
         message: _lessons.isNotEmpty
-            ? 'Офлайн-режим (сохранённая копия)'
-            : 'Ошибка обновления: $_errorMessage',
+            ? tr('Офлайн-режим (сохранённая копия)')
+            : tr('Ошибка обновления: {0}', [_errorMessage]),
       );
       _isLoading = false;
       notifyListeners();
@@ -680,30 +681,30 @@ class ScheduleProvider with ChangeNotifier {
   }
 
   String formatCountdownDuration(Duration diff) {
-    if (diff.isNegative) return '0 с';
+    if (diff.isNegative) return tr('0 с');
     final days = diff.inDays;
     final hours = diff.inHours % 24;
     final minutes = diff.inMinutes % 60;
     final seconds = diff.inSeconds % 60;
 
     final parts = <String>[];
-    if (days > 0) parts.add('$days д');
-    if (hours > 0 || days > 0) parts.add('$hours ч');
-    if (minutes > 0 || hours > 0 || days > 0) parts.add('$minutes мин');
-    parts.add('$seconds с');
+    if (days > 0) parts.add(tr('{0} д', [days]));
+    if (hours > 0 || days > 0) parts.add(tr('{0} ч', [hours]));
+    if (minutes > 0 || hours > 0 || days > 0) parts.add(tr('{0} мин', [minutes]));
+    parts.add(tr('{0} с', [seconds]));
 
     return parts.join(' ');
   }
 
-  static const _weekdayNames = [
+  static List<String> get _weekdayNames => [
     '',
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница',
-    'Суббота',
-    'Воскресенье',
+    tr('Понедельник'),
+    tr('Вторник'),
+    tr('Среда'),
+    tr('Четверг'),
+    tr('Пятница'),
+    tr('Суббота'),
+    tr('Воскресенье'),
   ];
 
   static String getWeekdayFullName(int weekday) {
@@ -747,8 +748,8 @@ class ScheduleProvider with ChangeNotifier {
             timeRemaining: diff,
             timeRemainingFormatted: formatted,
             targetDateTime: endDt,
-            headline: 'Идёт пара • ещё $formatted',
-            subline: '${lesson.disciplineTitle} (${lesson.displayAudiences}) • до ${lesson.endTime}',
+            headline: tr('Идёт пара • ещё {0}', [formatted]),
+            subline: tr('{0} ({1}) • до {2}', [lesson.disciplineTitle, lesson.displayAudiences, lesson.endTime]),
           );
         }
       }
@@ -775,7 +776,7 @@ class ScheduleProvider with ChangeNotifier {
             timeRemaining: diff,
             timeRemainingFormatted: formatted,
             targetDateTime: startDt,
-            headline: 'Следующая пара через $formatted',
+            headline: tr('Следующая пара через {0}', [formatted]),
             subline: '${lesson.disciplineTitle} • ${lesson.startTime} (${lesson.displayAudiences})',
           );
         }
@@ -810,9 +811,9 @@ class ScheduleProvider with ChangeNotifier {
 
             final String dayLabel;
             if (offset == 1) {
-              dayLabel = 'Завтра в ';
+              dayLabel = tr('Завтра в ');
             } else {
-              dayLabel = '${getWeekdayFullName(checkWeekday)} в ';
+              dayLabel = tr('{0} в ', [getWeekdayFullName(checkWeekday)]);
             }
 
             return LivePairStatus(
@@ -823,7 +824,7 @@ class ScheduleProvider with ChangeNotifier {
               timeRemaining: diff,
               timeRemainingFormatted: formatted,
               targetDateTime: targetDt,
-              headline: 'Следующая пара через $formatted',
+              headline: tr('Следующая пара через {0}', [formatted]),
               subline: '${nextLesson.disciplineTitle} • $dayLabel${nextLesson.startTime} (${nextLesson.displayAudiences})',
             );
           }
@@ -835,15 +836,15 @@ class ScheduleProvider with ChangeNotifier {
     if (now.weekday == 7) {
       return LivePairStatus(
         type: LivePairType.sunday,
-        headline: 'Воскресенье — выходной!',
-        subline: 'Заряжайте батарейки, готовьтесь к новой неделе!',
+        headline: tr('Воскресенье — выходной!'),
+        subline: tr('Заряжайте батарейки, готовьтесь к новой неделе!'),
       );
     }
 
     return LivePairStatus(
       type: LivePairType.noPairsToday,
-      headline: 'Расписание свободно',
-      subline: 'Отличный день, чтобы ботать в библиотеке или отдыхать!',
+      headline: tr('Расписание свободно'),
+      subline: tr('Отличный день, чтобы ботать в библиотеке или отдыхать!'),
     );
   }
 }

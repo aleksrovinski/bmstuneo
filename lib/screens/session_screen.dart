@@ -3,14 +3,17 @@ import 'package:provider/provider.dart';
 import '../models/session_result.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/session_grade_badge.dart';
+import '../l10n/l10n.dart';
 
 enum GradeFilter {
   all('Все'),
   passed('Сдано'),
   debts('Задолженности');
 
-  final String title;
-  const GradeFilter(this.title);
+  final String _title;
+  const GradeFilter(this._title);
+
+  String get title => tr(_title);
 }
 
 class SessionScreen extends StatefulWidget {
@@ -83,12 +86,12 @@ class _SessionScreenState extends State<SessionScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Результаты сессий',
+            Text(
+              tr('Результаты сессий'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
             Text(
-              user?.groupTitle ?? 'МГТУ им. Н.Э. Баумана',
+              user?.groupTitle ?? tr('МГТУ им. Н.Э. Баумана'),
               style: TextStyle(
                 fontSize: 12,
                 color: colorScheme.onSurfaceVariant,
@@ -105,7 +108,7 @@ class _SessionScreenState extends State<SessionScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.refresh_rounded),
-            tooltip: 'Обновить сессию',
+            tooltip: tr('Обновить сессию'),
             onPressed: _isLoading ? null : () => _loadData(forceRefresh: true),
           ),
           const SizedBox(width: 8),
@@ -136,12 +139,12 @@ class _SessionScreenState extends State<SessionScreen> {
             Icon(Icons.event_busy_rounded, size: 64, color: colorScheme.outline),
             const SizedBox(height: 16),
             Text(
-              'Данные сессии не загружены',
+              tr('Данные сессии не загружены'),
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
-              'Потяните вниз для обновления данных сессии из ЛКС BMSTU или проверьте подключение к сети.',
+              tr('Потяните вниз для обновления данных сессии из ЛКС BMSTU или проверьте подключение к сети.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
             ),
@@ -157,7 +160,7 @@ class _SessionScreenState extends State<SessionScreen> {
             FilledButton.icon(
               onPressed: () => _loadData(forceRefresh: true),
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Повторить запрос'),
+              label: Text(tr('Повторить запрос')),
             ),
           ],
         ),
@@ -219,7 +222,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Результаты сессий',
+                      tr('Результаты сессий'),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -247,17 +250,17 @@ class _SessionScreenState extends State<SessionScreen> {
                         isDense: true,
                         icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
                         items: [
-                          const DropdownMenuItem<int?>(
+                          DropdownMenuItem<int?>(
                             value: null,
                             child: Text(
-                              'Показать все',
+                              tr('Показать все'),
                               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                             ),
                           ),
                           ..._sessions.map((s) => DropdownMenuItem<int?>(
                                 value: s.semesterNumber,
                                 child: Text(
-                                  s.semesterTitle,
+                                  trData(s.semesterTitle),
                                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                                 ),
                               )),
@@ -341,7 +344,7 @@ class _SessionScreenState extends State<SessionScreen> {
             child: Row(
               children: [
                 Text(
-                  session.semesterTitle,
+                  trData(session.semesterTitle),
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
@@ -375,9 +378,9 @@ class _SessionScreenState extends State<SessionScreen> {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Дисциплина (Кафедра, тип сдачи)',
+                    tr('Дисциплина (Кафедра, тип сдачи)'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
@@ -387,7 +390,7 @@ class _SessionScreenState extends State<SessionScreen> {
                 SizedBox(
                   width: 44,
                   child: Text(
-                    'Часы',
+                    tr('Часы'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -396,10 +399,10 @@ class _SessionScreenState extends State<SessionScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(
+                SizedBox(
                   width: 105,
                   child: Text(
-                    'Оценка',
+                    tr('Оценка'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

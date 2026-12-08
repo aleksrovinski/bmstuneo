@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/discipline_progress.dart';
 import '../../providers/progress_provider.dart';
+import '../../l10n/l10n.dart';
 
 class EventDetailModal {
   // Lets the student fix a status LKS hasn't updated yet; stored on this device only
@@ -28,14 +29,14 @@ class EventDetailModal {
             Icon(Icons.edit_rounded, size: 16, color: theme.colorScheme.primary),
             const SizedBox(width: 6),
             Text(
-              'Моя отметка',
+              tr('Моя отметка'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface),
             ),
             const Spacer(),
             if (e.manualMark != null)
               Flexible(
                 child: Text(
-                  'в ЛКС: ${original.shortBadgeText}',
+                  tr('в ЛКС: {0}', [original.shortBadgeText]),
                   style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -48,7 +49,7 @@ class EventDetailModal {
           runSpacing: 6,
           children: [
             ChoiceChip(
-              label: const Text('Как в ЛКС'),
+              label: Text(tr('Как в ЛКС')),
               selected: e.manualMark == null,
               onSelected: (_) => choose(null),
             ),
@@ -194,12 +195,12 @@ class EventDetailModal {
 
               // Parameter Rows
               _buildModalRow(
-                'Неделя семестра',
-                'Неделя ${e.week}',
+                tr('Неделя семестра'),
+                tr('Неделя {0}', [e.week]),
                 context: context,
               ),
               _buildModalRow(
-                'Статус задания',
+                tr('Статус задания'),
                 e.statusTitle,
                 badgeColor: e.statusColor,
                 badgeIcon: e.statusIcon,
@@ -208,7 +209,7 @@ class EventDetailModal {
 
               if (e.passStatusTitle != null)
                 _buildModalRow(
-                  'Сроки сдачи',
+                  tr('Сроки сдачи'),
                   e.passStatusTitle!,
                   badgeColor: e.passStatus == 'late'
                       ? theme.colorScheme.error
@@ -218,19 +219,19 @@ class EventDetailModal {
 
               if (e.type == 'М' && e.points != null) ...[
                 _buildModalRow(
-                  'Количество баллов',
-                  '${e.value ?? "Не выставлено"} из ${e.points?['point_all'] ?? 60} б.',
+                  tr('Количество баллов'),
+                  tr('{0} из {1} б.', [e.value ?? tr('Не выставлено'), e.points?['point_all'] ?? 60]),
                   context: context,
                 ),
                 if (e.points?['point_3'] != null)
                   _buildModalRow(
-                    'Пороги оценок',
-                    '«3» от ${e.points!['point_3']} б.  |  «4» от ${e.points!['point_4']} б.  |  «5» от ${e.points!['point_5']} б.',
+                    tr('Пороги оценок'),
+                    tr('«3» от {0} б.  |  «4» от {1} б.  |  «5» от {2} б.', [e.points!['point_3'], e.points!['point_4'], e.points!['point_5']]),
                     context: context,
                   ),
               ] else if (e.value != null && e.value.toString().isNotEmpty) ...[
                 _buildModalRow(
-                  'Процент выполнения',
+                  tr('Процент выполнения'),
                   '${e.value}%',
                   context: context,
                 ),
@@ -238,7 +239,7 @@ class EventDetailModal {
 
               if (e.formattedSetDate != null)
                 _buildModalRow(
-                  'Время выставления',
+                  tr('Время выставления'),
                   e.formattedSetDate!,
                   context: context,
                 ),
@@ -248,7 +249,7 @@ class EventDetailModal {
                 width: double.infinity,
                 child: FilledButton.tonal(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Закрыть'),
+                  child: Text(tr('Закрыть')),
                 ),
               ),
             ],

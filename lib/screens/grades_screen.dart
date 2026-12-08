@@ -11,6 +11,7 @@ import '../widgets/grades/score_widgets.dart';
 import '../models/discipline_progress.dart';
 import '../widgets/offline_status_banner.dart';
 import 'session_screen.dart';
+import '../l10n/l10n.dart';
 
 class GradesScreen extends StatefulWidget {
   const GradesScreen({super.key});
@@ -76,12 +77,12 @@ class _GradesScreenState extends State<GradesScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Прогресс',
+            Text(
+              tr('Прогресс'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
             Text(
-              auth.userProfile?.groupTitle ?? 'МГТУ им. Н.Э. Баумана',
+              auth.userProfile?.groupTitle ?? tr('МГТУ им. Н.Э. Баумана'),
               style: TextStyle(
                 fontSize: 12,
                 color: colorScheme.onSurfaceVariant,
@@ -92,7 +93,7 @@ class _GradesScreenState extends State<GradesScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.school_rounded),
-            tooltip: 'Экзаменационная сессия',
+            tooltip: tr('Экзаменационная сессия'),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SessionScreen()),
@@ -101,7 +102,7 @@ class _GradesScreenState extends State<GradesScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Обновить прогресс',
+            tooltip: tr('Обновить прогресс'),
             onPressed: prog.isLoading ? null : () => prog.refresh(),
           ),
           const SizedBox(width: 6),
@@ -198,8 +199,8 @@ class _GradesScreenState extends State<GradesScreen> {
               const SizedBox(height: 12),
               Text(
                 prog.disciplines.isEmpty
-                    ? 'Данные о прогрессе не найдены'
-                    : 'По вашему фильтру ничего не найдено',
+                    ? tr('Данные о прогрессе не найдены')
+                    : tr('По вашему фильтру ничего не найдено'),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -215,7 +216,7 @@ class _GradesScreenState extends State<GradesScreen> {
                   prog.refresh();
                 },
                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text('Сбросить фильтры'),
+                label: Text(tr('Сбросить фильтры')),
               ),
             ],
           ),
@@ -229,7 +230,7 @@ class _GradesScreenState extends State<GradesScreen> {
     final auth = context.read<AuthProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Прогресс')),
+      appBar: AppBar(title: Text(tr('Прогресс'))),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -250,7 +251,7 @@ class _GradesScreenState extends State<GradesScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Прогресс семестра',
+                tr('Прогресс семестра'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -259,7 +260,7 @@ class _GradesScreenState extends State<GradesScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'В гостевом режиме доступно расписание групп. Для просмотра прогресса, баллов, ДЗ, РК, лабораторных и семинаров авторизуйтесь в ЛКС.',
+                tr('В гостевом режиме доступно расписание групп. Для просмотра прогресса, баллов, ДЗ, РК, лабораторных и семинаров авторизуйтесь в ЛКС.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -271,7 +272,7 @@ class _GradesScreenState extends State<GradesScreen> {
               FilledButton.icon(
                 onPressed: () => auth.logout(),
                 icon: const Icon(Icons.login_rounded, size: 18),
-                label: const Text('Войти в ЛКС'),
+                label: Text(tr('Войти в ЛКС')),
                 style: FilledButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 24, vertical: 14),

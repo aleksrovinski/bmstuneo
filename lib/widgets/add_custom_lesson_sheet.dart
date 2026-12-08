@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/schedule_lesson.dart';
+import '../l10n/l10n.dart';
 
 class AddCustomLessonSheet extends StatefulWidget {
   final int initialDay;
@@ -49,7 +50,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
     {'start': '19:10', 'end': '20:45'},
   ];
 
-  static const List<String> _daysShort = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'];
+  static List<String> get _daysShort => [tr('ПН'), tr('ВТ'), tr('СР'), tr('ЧТ'), tr('ПТ'), tr('СБ'), tr('ВС')];
 
   // What the room and teacher fields showed when an existing pair was opened: if the
   // student leaves them as they were, the pair keeps its LKS rooms and teachers
@@ -126,7 +127,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Введите название предмета или занятия'),
+          content: Text(tr('Введите название предмета или занятия')),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -143,7 +144,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
       if (endTotal <= startTotal) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Время окончания должно быть позже времени начала'),
+            content: Text(tr('Время окончания должно быть позже времени начала')),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -257,8 +258,8 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                 const SizedBox(width: 12),
                 Text(
                   !_isEditing
-                      ? 'Добавить своё занятие'
-                      : (widget.existing!.isCustom ? 'Изменить своё занятие' : 'Изменить пару'),
+                      ? tr('Добавить своё занятие')
+                      : (widget.existing!.isCustom ? tr('Изменить своё занятие') : tr('Изменить пару')),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -270,8 +271,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
             if (_isEditing && !widget.existing!.isCustom) ...[
               const SizedBox(height: 10),
               Text(
-                'Изменения видны только в этом приложении, в ЛКС пара останется прежней. '
-                'Вернуть её как в ЛКС можно в меню пары',
+                tr('Изменения видны только в этом приложении, в ЛКС пара останется прежней. Вернуть её как в ЛКС можно в меню пары'),
                 style: TextStyle(fontSize: 12.5, color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -279,7 +279,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
 
             // 1. Discipline Name
             Text(
-              'Название предмета *',
+              tr('Название предмета *'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -291,7 +291,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
               controller: _titleController,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: 'Например: Военная кафедра / Английский язык',
+                hintText: tr('Например: Военная кафедра / Английский язык'),
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainer
@@ -308,7 +308,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
 
             // 2. Day of week selector
             Text(
-              'День недели',
+              tr('День недели'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -363,7 +363,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Время занятия',
+                  tr('Время занятия'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -392,7 +392,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          _isCustomTime ? 'Выбрать пару' : 'Своё время',
+                          _isCustomTime ? tr('Выбрать пару') : tr('Своё время'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -441,7 +441,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                '$pairNum пара',
+                                tr('{0} пара', [pairNum]),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -488,7 +488,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                                 size: 14, color: theme.colorScheme.primary),
                             const SizedBox(width: 4),
                             Text(
-                              'Своё время',
+                              tr('Своё время'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -512,7 +512,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                         final picked = await showTimePicker(
                           context: context,
                           initialTime: _customStartTime,
-                          helpText: 'Время начала занятия',
+                          helpText: tr('Время начала занятия'),
                         );
                         if (picked != null) {
                           setState(() {
@@ -546,7 +546,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Начало',
+                              tr('Начало'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -580,7 +580,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                         final picked = await showTimePicker(
                           context: context,
                           initialTime: _customEndTime,
-                          helpText: 'Время окончания занятия',
+                          helpText: tr('Время окончания занятия'),
                         );
                         if (picked != null) {
                           setState(() => _customEndTime = picked);
@@ -603,7 +603,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Окончание',
+                              tr('Окончание'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -637,7 +637,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
 
             // 4. Act Type (Тип занятия)
             Text(
-              'Тип занятия',
+              tr('Тип занятия'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -649,19 +649,19 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
               spacing: 8,
               runSpacing: 6,
               children: [
-                _buildActTypeChip('Семинар', 'seminar'),
-                _buildActTypeChip('Лекция', 'lecture'),
-                _buildActTypeChip('Лабораторная', 'lab'),
-                _buildActTypeChip('Военная кафедра', 'military'),
-                _buildActTypeChip('Факультатив', 'elective'),
-                _buildActTypeChip('Консультация', 'consultation'),
+                _buildActTypeChip(tr('Семинар'), 'seminar'),
+                _buildActTypeChip(tr('Лекция'), 'lecture'),
+                _buildActTypeChip(tr('Лабораторная'), 'lab'),
+                _buildActTypeChip(tr('Военная кафедра'), 'military'),
+                _buildActTypeChip(tr('Факультатив'), 'elective'),
+                _buildActTypeChip(tr('Консультация'), 'consultation'),
               ],
             ),
             const SizedBox(height: 14),
 
             // 5. Week parity (Числ. / Знам. / Все)
             Text(
-              'Периодичность',
+              tr('Периодичность'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -670,10 +670,10 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
             ),
             const SizedBox(height: 6),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'all', label: Text('Все недели')),
-                ButtonSegment(value: 'ch', label: Text('Числитель')),
-                ButtonSegment(value: 'zn', label: Text('Знаменатель')),
+              segments: [
+                ButtonSegment(value: 'all', label: Text(tr('Все недели'))),
+                ButtonSegment(value: 'ch', label: Text(tr('Числитель'))),
+                ButtonSegment(value: 'zn', label: Text(tr('Знаменатель'))),
               ],
               selected: {_selectedWeek},
               onSelectionChanged: (set) {
@@ -690,7 +690,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Аудитория',
+                        tr('Аудитория'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -701,7 +701,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                       TextField(
                         controller: _roomController,
                         decoration: InputDecoration(
-                          hintText: '323 (ГУК)',
+                          hintText: tr('323 (ГУК)'),
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
@@ -724,7 +724,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Преподаватель',
+                        tr('Преподаватель'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -735,7 +735,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                       TextField(
                         controller: _teacherController,
                         decoration: InputDecoration(
-                          hintText: 'Фамилия И.О.',
+                          hintText: tr('Фамилия И.О.'),
                           filled: true,
                           fillColor: isDark
                               ? theme.colorScheme.surfaceContainer
@@ -764,7 +764,7 @@ class _AddCustomLessonSheetState extends State<AddCustomLessonSheet> {
                 onPressed: _save,
                 icon: const Icon(Icons.check_rounded, size: 20),
                 label: Text(
-                  _isEditing ? 'Сохранить' : 'Добавить занятие',
+                  _isEditing ? tr('Сохранить') : tr('Добавить занятие'),
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 style: FilledButton.styleFrom(

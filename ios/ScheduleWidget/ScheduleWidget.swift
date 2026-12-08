@@ -11,6 +11,8 @@ struct SchedulePayload: Codable {
     let statusHeadline: String?
     let statusSubline: String?
     let lessons: [LessonPayload]?
+    /// Interface language of the app ("ru" or "en"); missing in payloads of older versions
+    let lang: String?
 }
 
 struct LessonPayload: Codable, Identifiable {
@@ -34,6 +36,35 @@ struct SimpleEntry: TimelineEntry {
     let statusBadgeText: String
 }
 
+// MARK: - Language
+/// Phones in Russian (and neighbouring languages most students read Russian in) get
+/// Russian; others English. Same rule as the app's "System" language.
+let systemPrefersEnglish: Bool = {
+    let russianFirst: Set<String> = ["ru", "be", "uk", "kk", "ky", "uz", "tg", "hy", "az", "tt", "ba"]
+    for id in Locale.preferredLanguages {
+        let code = id.split(separator: "-").first.map(String.init) ?? id
+        if russianFirst.contains(code) { return false }
+        if code == "en" { return true }
+    }
+    return !Locale.preferredLanguages.isEmpty
+}()
+
+/// The app's language as it sent it with the schedule; before the first sync, the phone's.
+func isEnglish(_ schedule: SchedulePayload?) -> Bool {
+    if let lang = schedule?.lang { return lang == "en" }
+    return systemPrefersEnglish
+}
+
+/// The text in the widget's language.
+func loc(_ ru: String, _ en: String, _ schedule: SchedulePayload?) -> String {
+    isEnglish(schedule) ? en : ru
+}
+
+/// LKS shows "Кафедра" (the app "Department") when no teacher is assigned yet.
+func isTeacherPlaceholder(_ teacher: String) -> Bool {
+    teacher == "Кафедра" || teacher == "Department"
+}
+
 // MARK: - Helper Functions
 func parseTimeToMinutes(_ timeStr: String) -> Int? {
     let parts = timeStr.trimmingCharacters(in: .whitespaces).components(separatedBy: ":")
@@ -45,11 +76,11 @@ func parseTimeToMinutes(_ timeStr: String) -> Int? {
 
 func typeColor(_ type: String) -> Color {
     let t = type.lowercased()
-    if t.contains("лек") {
+    if t.contains("лек") || t.contains("lec") {
         return Color(red: 0.0, green: 0.82, blue: 1.0)
-    } else if t.contains("лаб") {
+    } else if t.contains("лаб") || t.contains("lab") {
         return Color(red: 1.0, green: 0.58, blue: 0.0)
-    } else if t.contains("сем") || t.contains("прак") {
+    } else if t.contains("сем") || t.contains("прак") || t.contains("sem") {
         return Color(red: 0.35, green: 0.85, blue: 0.45)
     }
     return Color(red: 0.0, green: 0.82, blue: 1.0)
@@ -86,7 +117,7 @@ struct Provider: TimelineProvider {
             nextLesson: sample.lessons?.last,
             targetCountdownDate: Calendar.moscow.date(byAdding: .minute, value: 35, to: Date()),
             isLessonActive: true,
-            statusBadgeText: "Идёт пара"
+            statusBadgeText: loc("Идёт пара", "In class", sample)
         )
     }
 
@@ -143,7 +174,9 @@ struct Provider: TimelineProvider {
               !lessons.isEmpty,
               schedule.isTomorrow != true else {
             let isTom = schedule?.isTomorrow ?? false
-            let badge = isTom ? "Завтра" : (schedule?.lessons?.isEmpty == false ? "Расписание" : "Пар нет")
+            let badge = isTom
+                ? loc("Завтра", "Tomorrow", schedule)
+                : (schedule?.lessons?.isEmpty == false ? loc("Расписание", "Schedule", schedule) : loc("Пар нет", "No classes", schedule))
             return SimpleEntry(
                 date: date,
                 schedule: schedule,
@@ -191,7 +224,7 @@ struct Provider: TimelineProvider {
                 nextLesson: nextLesson,
                 targetCountdownDate: activeEndTime,
                 isLessonActive: true,
-                statusBadgeText: "Идёт пара"
+                statusBadgeText: loc("Идёт пара", "In class", schedule)
             )
         } else if let next = nextLesson {
             let firstSMin = parseTimeToMinutes(lessons.first?.startTime ?? "") ?? 0
@@ -203,7 +236,7 @@ struct Provider: TimelineProvider {
                 nextLesson: next,
                 targetCountdownDate: nextStartTime,
                 isLessonActive: false,
-                statusBadgeText: isBreak ? "Перемена" : "До начала"
+                statusBadgeText: isBreak ? loc("Перемена", "Break", schedule) : loc("До начала", "Starts in", schedule)
             )
         } else {
             return SimpleEntry(
@@ -213,7 +246,7 @@ struct Provider: TimelineProvider {
                 nextLesson: nil,
                 targetCountdownDate: nil,
                 isLessonActive: false,
-                statusBadgeText: "Пары завершены"
+                statusBadgeText: loc("Пары завершены", "Classes over", schedule)
             )
         }
     }
@@ -227,34 +260,37 @@ struct Provider: TimelineProvider {
         return try? JSONDecoder().decode(SchedulePayload.self, from: data)
     }
 
+    /// Shown in the widget gallery and before the first sync, in the phone's language.
     private func getSampleSchedule() -> SchedulePayload {
-        SchedulePayload(
-            groupTitle: "ИУ7-43Б",
-            dayTitle: "Сегодня (Среда)",
+        let en = systemPrefersEnglish
+        return SchedulePayload(
+            groupTitle: en ? "IU7-43B" : "ИУ7-43Б",
+            dayTitle: en ? "Today (Wednesday)" : "Сегодня (Среда)",
             isTomorrow: false,
-            weekParity: "Числитель",
-            statusHeadline: "Идет 2 пара • 10:15 - 11:50",
-            statusSubline: "До конца пары 35 мин",
+            weekParity: en ? "Odd week" : "Числитель",
+            statusHeadline: en ? "Class 2 • 10:15 - 11:50" : "Идет 2 пара • 10:15 - 11:50",
+            statusSubline: en ? "35 min left" : "До конца пары 35 мин",
             lessons: [
                 LessonPayload(
                     time: "10:15 - 11:50",
                     startTime: "10:15",
                     endTime: "11:50",
-                    disciplineTitle: "Базы данных",
-                    type: "Лек",
+                    disciplineTitle: en ? "Databases" : "Базы данных",
+                    type: en ? "Lec" : "Лек",
                     room: "502л",
-                    teacher: "Иванов И.И."
+                    teacher: en ? "Ivanov I.I." : "Иванов И.И."
                 ),
                 LessonPayload(
                     time: "12:00 - 13:35",
                     startTime: "12:00",
                     endTime: "13:35",
-                    disciplineTitle: "Операционные системы",
-                    type: "Лаб",
+                    disciplineTitle: en ? "Operating Systems" : "Операционные системы",
+                    type: en ? "Lab" : "Лаб",
                     room: "395ю",
-                    teacher: "Петров П.П."
+                    teacher: en ? "Petrov P.P." : "Петров П.П."
                 )
-            ]
+            ],
+            lang: en ? "en" : "ru"
         )
     }
 }
@@ -293,6 +329,8 @@ struct ScheduleWidgetEntryView: View {
                 EmptyStateView()
             }
         }
+        // Countdowns ("1 h 4 min") are worded by the system: in the app's language, not the phone's
+        .environment(\.locale, Locale(identifier: isEnglish(entry.schedule) ? "en" : "ru"))
         .applyWidgetBackground()
     }
 }
@@ -305,9 +343,12 @@ struct SmallWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Text(sched.groupTitle ?? "МГТУ")
+                Text(sched.groupTitle ?? loc("МГТУ", "BMSTU", sched))
                     .font(.system(size: 12, weight: .heavy))
                     .foregroundColor(Color(red: 0.0, green: 0.82, blue: 1.0))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
                 Spacer()
                 if let parity = sched.weekParity, !parity.isEmpty {
                     Text(parity.prefix(4))
@@ -369,7 +410,7 @@ struct SmallWidgetView: View {
                 }
             } else {
                 Spacer()
-                Text(sched.isTomorrow == true ? "На завтра пар нет ✨" : "На сегодня пар нет ✨")
+                Text(sched.isTomorrow == true ? loc("На завтра пар нет ✨", "No classes tomorrow ✨", sched) : loc("На сегодня пар нет ✨", "No classes today ✨", sched))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.white.opacity(0.6))
                 Spacer()
@@ -390,15 +431,17 @@ struct MediumWidgetView: View {
             // Header Row: Single compact horizontal line
             HStack(alignment: .center) {
                 HStack(spacing: 5) {
-                    Text(sched.groupTitle ?? "МГТУ")
+                    Text(sched.groupTitle ?? loc("МГТУ", "BMSTU", sched))
                         .font(.system(size: 13, weight: .heavy))
                         .foregroundColor(Color(red: 0.0, green: 0.82, blue: 1.0))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
 
                     Text("•")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(.white.opacity(0.35))
 
-                    Text(sched.dayTitle ?? "Сегодня")
+                    Text(sched.dayTitle ?? loc("Сегодня", "Today", sched))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.white.opacity(0.85))
 
@@ -420,6 +463,7 @@ struct MediumWidgetView: View {
                     Text(entry.statusBadgeText)
                         .font(.system(size: 10, weight: .bold))
                         .foregroundColor(.white)
+                        .lineLimit(1)
 
                     if let target = entry.targetCountdownDate {
                         Text(target, style: .relative)
@@ -455,7 +499,7 @@ struct MediumWidgetView: View {
                 }
             } else {
                 Spacer()
-                CenterTextView(text: sched.isTomorrow == true ? "На завтра пар нет ✨" : "На сегодня пар нет ✨")
+                CenterTextView(text: sched.isTomorrow == true ? loc("На завтра пар нет ✨", "No classes tomorrow ✨", sched) : loc("На сегодня пар нет ✨", "No classes today ✨", sched))
                 Spacer()
             }
         }
@@ -497,7 +541,7 @@ struct MediumLessonRow: View {
                     }
                 }
 
-                if let teacher = lesson.teacher, !teacher.isEmpty && teacher != "Кафедра" {
+                if let teacher = lesson.teacher, !teacher.isEmpty && !isTeacherPlaceholder(teacher) {
                     Text(teacher)
                         .font(.system(size: 10, weight: .regular))
                         .foregroundColor(.white.opacity(0.5))
@@ -525,25 +569,30 @@ struct LargeWidgetView: View {
     let entry: SimpleEntry
     let sched: SchedulePayload
 
+    private var dayLine: String {
+        let day = sched.dayTitle ?? loc("Сегодня", "Today", sched)
+        guard let parity = sched.weekParity, !parity.isEmpty else { return day }
+        return "\(day) • \(parity)"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(sched.groupTitle ?? "МГТУ")
-                            .font(.system(size: 16, weight: .heavy))
-                            .foregroundColor(Color(red: 0.0, green: 0.82, blue: 1.0))
-                        if let parity = sched.weekParity, !parity.isEmpty {
-                            Text("•  \(parity)")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(.white.opacity(0.7))
-                        }
-                    }
-                    Text(sched.dayTitle ?? "Сегодня")
+                    // A group never wraps ("РК6-31Б" split as "РК6-31 / Б"); the parity sits on
+                    // the day line, so the status badge on the right keeps its room
+                    Text(sched.groupTitle ?? loc("МГТУ", "BMSTU", sched))
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundColor(Color(red: 0.0, green: 0.82, blue: 1.0))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Text(dayLine)
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.white.opacity(0.6))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 HStack(spacing: 4) {
                     Circle()
                         .fill(entry.isLessonActive ? Color.green : Color(red: 0.0, green: 0.82, blue: 1.0))
@@ -551,12 +600,18 @@ struct LargeWidgetView: View {
                     Text(entry.statusBadgeText)
                         .font(.system(size: 11, weight: .bold))
                         .foregroundColor(.white)
+                        .lineLimit(1)
+                        .fixedSize()
                     if let target = entry.targetCountdownDate {
                         Text(target, style: .relative)
                             .font(.system(size: 11, weight: .bold))
                             .foregroundColor(Color(red: 0.0, green: 0.82, blue: 1.0))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                 }
+                // The badge keeps its width; the day line on the left gives way instead
+                .layoutPriority(1)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(Color.white.opacity(0.08))
@@ -580,7 +635,7 @@ struct LargeWidgetView: View {
                 }
             } else {
                 Spacer()
-                CenterTextView(text: sched.isTomorrow == true ? "На завтра пар нет ✨" : "На сегодня пар нет ✨")
+                CenterTextView(text: sched.isTomorrow == true ? loc("На завтра пар нет ✨", "No classes tomorrow ✨", sched) : loc("На сегодня пар нет ✨", "No classes today ✨", sched))
                 Spacer()
             }
             Spacer()
@@ -612,7 +667,7 @@ struct EmptyStateView: View {
             Text("BMSTU neo")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(.white)
-            Text("Откройте приложение для синхронизации расписания")
+            Text(loc("Откройте приложение для синхронизации расписания", "Open the app to sync your schedule", nil))
                 .font(.system(size: 10, weight: .regular))
                 .multilineTextAlignment(.center)
                 .foregroundColor(.white.opacity(0.6))
@@ -630,8 +685,8 @@ struct ScheduleWidget: Widget {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             ScheduleWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("Расписание пар МГТУ")
-        .description("Текущая пара, аудитория и расписание занятий BMSTU neo.")
+        .configurationDisplayName(loc("Расписание пар МГТУ", "BMSTU class schedule", nil))
+        .description(loc("Текущая пара, аудитория и расписание занятий BMSTU neo.", "Current class, room and schedule from BMSTU neo.", nil))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -700,7 +755,7 @@ struct ScheduleLiveActivity: Widget {
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(.white.opacity(0.7))
                             }
-                            if !context.state.teacher.isEmpty && context.state.teacher != "Кафедра" {
+                            if !context.state.teacher.isEmpty && !isTeacherPlaceholder(context.state.teacher) {
                                 Text("•  \(context.state.teacher)")
                                     .font(.system(size: 11, weight: .regular))
                                     .foregroundColor(.white.opacity(0.5))
@@ -738,6 +793,8 @@ struct ScheduleLiveActivity: Widget {
             }
             .padding(14)
             .background(Color(red: 0.04, green: 0.08, blue: 0.16))
+            // The countdown is worded by the system: in the app's language, not the phone's
+            .environment(\.locale, Locale(identifier: (context.state.lang ?? (systemPrefersEnglish ? "en" : "ru"))))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {

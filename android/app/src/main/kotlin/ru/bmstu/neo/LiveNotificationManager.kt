@@ -15,7 +15,6 @@ import java.util.Calendar
 
 object LiveNotificationManager {
     const val CHANNEL_ID = "ru.bmstu.neo.live_activity_v2"
-    const val CHANNEL_NAME = "Live Updates (Текущая и следующая пара)"
     const val NOTIFICATION_ID = 2002
     const val KEY_NOTIFICATION_ENABLED = "live_notification_enabled"
     private const val ALARM_ACTION = "ru.bmstu.neo.ACTION_REFRESH_LIVE_NOTIFICATION"
@@ -24,20 +23,19 @@ object LiveNotificationManager {
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            val existing = notificationManager?.getNotificationChannel(CHANNEL_ID)
-            if (existing == null) {
-                val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    CHANNEL_NAME,
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    description = "Отображает текущую пару, время до конца и следующую пару в дни занятий"
-                    setShowBadge(false)
-                    enableVibration(false)
-                    setSound(null, null)
-                }
-                notificationManager?.createNotificationChannel(channel)
+            // Created again each time: the system keeps the student's settings of an existing
+            // channel and only renames it, so its name follows the phone's language
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.live_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.live_channel_description)
+                setShowBadge(false)
+                enableVibration(false)
+                setSound(null, null)
             }
+            notificationManager?.createNotificationChannel(channel)
         }
     }
 
@@ -94,6 +92,7 @@ object LiveNotificationManager {
         try {
             createNotificationChannel(context)
             val json = JSONObject(scheduleJson)
+            val en = WidgetLang.isEnglish(context, json)
             val isTomorrow = json.optBoolean("isTomorrow", false)
             val lessons = json.optJSONArray("lessons") ?: JSONArray()
 
@@ -174,7 +173,7 @@ object LiveNotificationManager {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setColor(0xFF0070F3.toInt())
                 .setRequestPromotedOngoing(true) // Android 16 Live Update
-                .addAction(R.drawable.ic_notif_calendar, "Расписание", pendingIntent)
+                .addAction(R.drawable.ic_notif_calendar, if (en) "Schedule" else "Расписание", pendingIntent)
 
             // Header: pair number or break, plus a live countdown the system ticks by itself
             // No bar before the first pair: there is nothing to measure yet
@@ -183,9 +182,9 @@ object LiveNotificationManager {
             if (currentLesson != null) {
                 countdownTo = currentLesson.endMin
                 builder.setContentTitle(currentLesson.title)
-                    .setContentText(details(currentLesson.room, currentLesson.type, currentLesson.teacher, nextLesson))
-                    .setSubText(pairLabel(currentLesson))
-                    .setShortCriticalText("до ${currentLesson.endTime}")
+                    .setContentText(details(en, currentLesson.room, currentLesson.type, currentLesson.teacher, nextLesson))
+                    .setSubText(pairLabel(en, currentLesson))
+                    .setShortCriticalText(if (en) "until ${currentLesson.endTime}" else "до ${currentLesson.endTime}")
                 val total = (currentLesson.endMin - currentLesson.startMin).coerceAtLeast(1)
                 progress = NotificationCompat.ProgressStyle().setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(total)))
                     .setProgress((currentMinutes - currentLesson.startMin).coerceIn(0, total))
@@ -195,9 +194,12 @@ object LiveNotificationManager {
                 countdownTo = nextLesson.startMin
                 val isBreak = currentMinutes >= firstLesson.startMin
                 builder.setContentTitle(nextLesson.title)
-                    .setContentText(details(nextLesson.room, nextLesson.type, nextLesson.teacher, null, startsAt = nextLesson.startTime))
-                    .setSubText(if (isBreak) "Перемена" else "До начала пар")
-                    .setShortCriticalText("в ${nextLesson.startTime}")
+                    .setContentText(details(en, nextLesson.room, nextLesson.type, nextLesson.teacher, null, startsAt = nextLesson.startTime))
+                    .setSubText(
+                        if (en) (if (isBreak) "Break" else "Before classes")
+                        else (if (isBreak) "Перемена" else "До начала пар")
+                    )
+                    .setShortCriticalText(if (en) "at ${nextLesson.startTime}" else "в ${nextLesson.startTime}")
                 if (isBreak) {
                     val prevEnd = lessonList.lastOrNull { it.endMin <= currentMinutes }?.endMin ?: firstLesson.startMin
                     val total = (nextLesson.startMin - prevEnd).coerceAtLeast(1)
@@ -282,18 +284,24 @@ object LiveNotificationManager {
         }
     }
 
-    private fun pairLabel(lesson: LessonSlot) = if (lesson.time > 0) "${lesson.time} пара" else "Занятие"
+    private fun pairLabel(en: Boolean, lesson: LessonSlot) = when {
+        lesson.time > 0 && en -> "Class ${lesson.time}"
+        lesson.time > 0 -> "${lesson.time} пара"
+        en -> "Class"
+        else -> "Занятие"
+    }
 
     /** One line with what the title doesn't say: room, type, teacher, then the next pair. */
-    private fun details(room: String, type: String, teacher: String, next: LessonSlot?, startsAt: String? = null): String {
+    private fun details(en: Boolean, room: String, type: String, teacher: String, next: LessonSlot?, startsAt: String? = null): String {
         val parts = mutableListOf<String>()
-        if (startsAt != null) parts.add("с $startsAt")
-        if (room.isNotEmpty() && room != "—") parts.add("ауд. $room")
+        if (startsAt != null) parts.add(if (en) "from $startsAt" else "с $startsAt")
+        if (room.isNotEmpty() && room != "—") parts.add(if (en) "room $room" else "ауд. $room")
         if (type.isNotEmpty()) parts.add(type.lowercase())
-        if (teacher.isNotEmpty() && teacher != "Кафедра") parts.add(teacher)
+        // LKS shows "Кафедра" (the app "Department") when no teacher is assigned yet
+        if (teacher.isNotEmpty() && teacher != "Кафедра" && teacher != "Department") parts.add(teacher)
         if (next != null) {
             val nextRoom = if (next.room.isNotEmpty() && next.room != "—") ", ${next.room}" else ""
-            parts.add("далее в ${next.startTime}: ${next.title}$nextRoom")
+            parts.add(if (en) "next at ${next.startTime}: ${next.title}$nextRoom" else "далее в ${next.startTime}: ${next.title}$nextRoom")
         }
         return parts.joinToString(" · ")
     }

@@ -1,3 +1,4 @@
+import '../models/campus.dart';
 import '../models/current_week.dart';
 import '../models/discipline_progress.dart';
 import '../models/homework_note.dart';
@@ -63,6 +64,8 @@ class DemoData {
 
   static List<ScheduleTeacher> get teachers => _teachers.values.toList();
 
+  static const _demoMapCodes = {'ГУК': 'a1', 'УЛК': 'e1', 'Спорткомплекс': 'f3'};
+
   ScheduleLesson _lesson(
     int day,
     int slot,
@@ -85,7 +88,15 @@ class DemoData {
         week: week,
         disciplineTitle: title,
         actType: type,
-        audiences: [ScheduleAudience(name: room, building: building)],
+        audiences: [
+          ScheduleAudience(
+            name: room,
+            building: building,
+            // Where LKS would place them on the campus map
+            campusUuid: _demoMapCodes.containsKey(building) ? Campus.moscow.rootUuid : null,
+            mapCode: _demoMapCodes[building],
+          ),
+        ],
         teachers: teacher == null ? const [] : [_teachers[teacher]!],
         streamName: stream,
         isStream: stream != null,

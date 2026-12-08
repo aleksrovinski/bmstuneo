@@ -1,8 +1,9 @@
 import 'package:dio/dio.dart';
+import '../l10n/l10n.dart';
 
 class BmstuAuthException implements Exception {
   final String message;
-  BmstuAuthException([this.message = 'Сессия устарела или требуется повторная авторизация']);
+  BmstuAuthException([String? message]) : message = message ?? tr('Сессия устарела или требуется повторная авторизация');
   @override
   String toString() => message;
 }
@@ -18,17 +19,17 @@ class BmstuNetworkException implements Exception {
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
-        return BmstuNetworkException('Сервер МГТУ не отвечает. Попробуйте позже');
+        return BmstuNetworkException(tr('Сервер МГТУ не отвечает. Попробуйте позже'));
       case DioExceptionType.badCertificate:
-        return BmstuNetworkException('Не удалось установить защищённое соединение с сервером МГТУ');
+        return BmstuNetworkException(tr('Не удалось установить защищённое соединение с сервером МГТУ'));
       case DioExceptionType.badResponse:
         final code = e.response?.statusCode;
-        return BmstuNetworkException('Сервер МГТУ временно недоступен${code != null ? ' (код $code)' : ''}');
+        return BmstuNetworkException(tr('Сервер МГТУ временно недоступен{0}', [code != null ? tr(' (код {0})', [code]) : '']));
       case DioExceptionType.cancel:
-        return BmstuNetworkException('Запрос к серверу МГТУ был отменён');
+        return BmstuNetworkException(tr('Запрос к серверу МГТУ был отменён'));
       case DioExceptionType.connectionError:
       case DioExceptionType.unknown:
-        return BmstuNetworkException('Нет подключения к серверу МГТУ. Проверьте интернет');
+        return BmstuNetworkException(tr('Нет подключения к серверу МГТУ. Проверьте интернет'));
     }
   }
 

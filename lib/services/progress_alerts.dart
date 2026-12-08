@@ -1,4 +1,5 @@
 import '../models/discipline_progress.dart';
+import '../l10n/l10n.dart';
 
 /// One notification about the student's progress.
 class ProgressAlert {
@@ -50,7 +51,7 @@ List<ProgressAlert> computeProgressAlerts({
         add(ProgressAlert(
           discipline: d.title,
           key: 'module|${e.markKey}|$score',
-          title: 'Баллы за ${e.title.toLowerCase()}',
+          title: tr('Баллы за {0}', [e.title.toLowerCase()]),
           body: '${d.title}: ${_moduleVerdict(e, score)}',
         ));
       }
@@ -61,8 +62,8 @@ List<ProgressAlert> computeProgressAlerts({
         add(ProgressAlert(
           discipline: d.title,
           key: 'issued|${e.markKey}',
-          title: e.type == 'РК' || e.type == 'КР' ? 'Назначен ${e.title}' : 'Выдано ${e.title}',
-          body: '${d.title} • срок — ${e.week} неделя',
+          title: e.type == 'РК' || e.type == 'КР' ? tr('Назначен {0}', [e.title]) : tr('Выдано {0}', [e.title]),
+          body: tr('{0} • срок — {1} неделя', [d.title, e.week]),
         ));
       }
 
@@ -71,8 +72,8 @@ List<ProgressAlert> computeProgressAlerts({
         add(ProgressAlert(
           discipline: d.title,
           key: 'due|${e.markKey}|$currentWeek',
-          title: 'Срок на этой неделе: ${e.title}',
-          body: '${d.title} • ${e.week} неделя',
+          title: tr('Срок на этой неделе: {0}', [e.title]),
+          body: tr('{0} • {1} неделя', [d.title, e.week]),
         ));
       }
     }
@@ -82,11 +83,11 @@ List<ProgressAlert> computeProgressAlerts({
 
 String _moduleVerdict(ControlEvent module, int score) {
   final max = module.threshold('point_all');
-  final scored = max != null ? '$score из $max' : '$score б.';
-  if (module.isBelowThreshold) return '$scored — недобор, порог ${module.threshold('point_3')}';
+  final scored = max != null ? tr('{0} из {1}', [score, max]) : tr('{0} б.', [score]);
+  if (module.isBelowThreshold) return tr('{0} — недобор, порог {1}', [scored, module.threshold('point_3')]);
   final p5 = module.threshold('point_5');
   final p4 = module.threshold('point_4');
-  if (p5 != null && score >= p5) return '$scored — на «5»';
-  if (p4 != null && score >= p4) return '$scored — на «4»';
-  return '$scored — зачтено';
+  if (p5 != null && score >= p5) return tr('{0} — на «5»', [scored]);
+  if (p4 != null && score >= p4) return tr('{0} — на «4»', [scored]);
+  return tr('{0} — зачтено', [scored]);
 }

@@ -4,6 +4,7 @@ import '../models/session_result.dart';
 import '../providers/auth_provider.dart';
 import '../screens/session_screen.dart';
 import 'session_grade_badge.dart';
+import '../l10n/l10n.dart';
 
 /// Profile summary of the "Сессия" section: the latest semester's results,
 /// from the same source (and cache) as [SessionScreen].
@@ -51,22 +52,22 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
         border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: auth.isGuest || _sessions == null
-          ? _buildShell(context, subtitle: 'Доступно после авторизации в ЛКС', enabled: false)
+          ? _buildShell(context, subtitle: tr('Доступно после авторизации в ЛКС'), enabled: false)
           : FutureBuilder<List<SemesterSession>>(
               future: _sessions,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) {
-                  return _buildShell(context, subtitle: 'Загрузка результатов…', loading: true);
+                  return _buildShell(context, subtitle: tr('Загрузка результатов…'), loading: true);
                 }
                 if (snap.hasError) {
                   return _buildShell(
                     context,
-                    subtitle: 'Не удалось загрузить: ${snap.error.toString().replaceAll('Exception: ', '')}',
+                    subtitle: tr('Не удалось загрузить: {0}', [snap.error.toString().replaceAll('Exception: ', '')]),
                   );
                 }
                 final sessions = snap.data ?? const [];
                 if (sessions.isEmpty || sessions.every((s) => s.disciplines.isEmpty)) {
-                  return _buildShell(context, subtitle: 'Результатов сессий пока нет');
+                  return _buildShell(context, subtitle: tr('Результатов сессий пока нет'));
                 }
                 // Sessions are sorted newest first
                 final latest = sessions.firstWhere((s) => s.disciplines.isNotEmpty);
@@ -94,7 +95,7 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Результаты сессий',
+                tr('Результаты сессий'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 2),
@@ -137,7 +138,7 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
       children: [
         _buildHeader(context, subtitle: subtitle, loading: loading),
         const SizedBox(height: 14),
-        _buildOpenButton(context, label: 'Перейти к разделу «Сессия»', enabled: enabled),
+        _buildOpenButton(context, label: tr('Перейти к разделу «Сессия»'), enabled: enabled),
       ],
     );
   }
@@ -153,7 +154,7 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
       children: [
         _buildHeader(
           context,
-          subtitle: '${session.semesterTitle} • $total ${disciplinesWord(total)}',
+          subtitle: '${trData(session.semesterTitle)} • $total ${disciplinesWord(total)}',
         ),
         const SizedBox(height: 12),
         // One compact summary row; the full table lives in the "Сессия" section
@@ -161,11 +162,11 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
           spacing: 6,
           runSpacing: 6,
           children: [
-            _stat(context, Icons.check_circle_rounded, 'Сдано ${session.passedCount}/$total', const Color(0xFF16A34A)),
+            _stat(context, Icons.check_circle_rounded, tr('Сдано {0}/{1}', [session.passedCount, total]), const Color(0xFF16A34A)),
             if (debts > 0)
-              _stat(context, Icons.error_rounded, 'Долги: $debts', const Color(0xFFDC2626)),
+              _stat(context, Icons.error_rounded, tr('Долги: {0}', [debts]), const Color(0xFFDC2626)),
             if (average != null)
-              _stat(context, Icons.star_rounded, 'Ср. балл ${average.toStringAsFixed(2)}', theme.colorScheme.primary),
+              _stat(context, Icons.star_rounded, tr('Ср. балл {0}', [average.toStringAsFixed(2)]), theme.colorScheme.primary),
           ],
         ),
         // Only what needs attention: disciplines with a debt
@@ -201,7 +202,7 @@ class _ProfileSessionCardState extends State<ProfileSessionCard> {
         const SizedBox(height: 12),
         _buildOpenButton(
           context,
-          label: semesterCount > 1 ? 'Все семестры ($semesterCount)' : 'Перейти к разделу «Сессия»',
+          label: semesterCount > 1 ? tr('Все семестры ({0})', [semesterCount]) : tr('Перейти к разделу «Сессия»'),
         ),
       ],
     );

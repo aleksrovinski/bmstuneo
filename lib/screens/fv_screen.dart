@@ -5,6 +5,7 @@ import '../providers/fv_provider.dart';
 import '../models/physical_culture.dart';
 import '../widgets/offline_status_banner.dart';
 import '../providers/schedule_provider.dart';
+import '../l10n/l10n.dart';
 
 class FvScreen extends StatelessWidget {
   const FvScreen({super.key});
@@ -23,14 +24,14 @@ class FvScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Физкультура и спорт',
+        title: Text(
+          tr('Физкультура и спорт'),
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Обновить данные ФКиС',
+            tooltip: tr('Обновить данные ФКиС'),
             onPressed: fv.isLoading ? null : () => fv.refresh(),
           ),
           const SizedBox(width: 8),
@@ -70,7 +71,7 @@ class FvScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'В гостевом режиме отображаются базовые нормативы. Авторизуйтесь, чтобы видеть свои баллы и записи.',
+                          tr('В гостевом режиме отображаются базовые нормативы. Авторизуйтесь, чтобы видеть свои баллы и записи.'),
                           style: TextStyle(
                             fontSize: 13,
                             color: colorScheme.onSecondaryContainer,
@@ -101,11 +102,11 @@ class FvScreen extends StatelessWidget {
                     Expanded(
                       child: _buildMetricCard(
                         context,
-                        title: 'Баллы БРС',
+                        title: tr('Баллы БРС'),
                         current: data?.studyPoints ?? 0,
                         target: PhysicalCultureData.targetPoints,
                         progress: data?.pointsProgress ?? 0.0,
-                        unit: 'б.',
+                        unit: tr('б.'),
                         icon: Icons.sports_score_rounded,
                         accentColor: colorScheme.primary,
                         containerColor: colorScheme.primaryContainer,
@@ -117,11 +118,11 @@ class FvScreen extends StatelessWidget {
                     Expanded(
                       child: _buildMetricCard(
                         context,
-                        title: 'Посещения',
+                        title: tr('Посещения'),
                         current: data?.studyAttends ?? 0,
                         target: PhysicalCultureData.targetAttends,
                         progress: data?.attendsProgress ?? 0.0,
-                        unit: 'пос.',
+                        unit: tr('пос.'),
                         icon: Icons.directions_run_rounded,
                         accentColor: colorScheme.tertiary,
                         containerColor: colorScheme.tertiaryContainer,
@@ -143,7 +144,7 @@ class FvScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Текущие записи к преподавателям',
+                        tr('Текущие записи к преподавателям'),
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -169,7 +170,7 @@ class FvScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Паспорт здоровья',
+                        tr('Паспорт здоровья'),
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -191,7 +192,7 @@ class FvScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'История по семестрам',
+                          tr('История по семестрам'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
@@ -349,11 +350,7 @@ class FvScreen extends StatelessWidget {
         ? colorScheme.onPrimaryContainer
         : (isRisk ? theme.colorScheme.onSurface : colorScheme.onSecondaryContainer);
 
-    String weeksWord(int n) {
-      if (n % 10 == 1 && n % 100 != 11) return 'неделю';
-      if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return 'недели';
-      return 'недель';
-    }
+    String weeksWord(int n) => plural(n, 'неделю', 'недели', 'недель', en: 'week', enMany: 'weeks');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -378,10 +375,10 @@ class FvScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   isCompleted
-                      ? 'Зачёт по физкультуре закрыт!'
+                      ? tr('Зачёт по физкультуре закрыт!')
                       : (weeksNeeded <= 0
-                          ? 'Все посещения закрыты!'
-                          : 'Зачёт закроется через $weeksNeeded ${weeksWord(weeksNeeded)}'),
+                          ? tr('Все посещения закрыты!')
+                          : tr('Зачёт закроется через {0} {1}', [weeksNeeded, weeksWord(weeksNeeded)])),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -394,8 +391,7 @@ class FvScreen extends StatelessWidget {
           if (!isCompleted) ...[
             const SizedBox(height: 8),
             Text(
-              'Расчёт при лимите 2 посещения в неделю. До норматива осталось: '
-              '${attendsLeft > 0 ? "$attendsLeft пос." : ""}${attendsLeft > 0 && pointsLeft > 0 ? " и " : ""}${pointsLeft > 0 ? "$pointsLeft б." : ""}.',
+              tr('Расчёт при лимите 2 посещения в неделю. До норматива осталось: {0}{1}{2}.', [attendsLeft > 0 ? tr('{0} пос.', [attendsLeft]) : "", attendsLeft > 0 && pointsLeft > 0 ? tr(' и ') : "", pointsLeft > 0 ? tr('{0} б.', [pointsLeft]) : ""]),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -412,8 +408,7 @@ class FvScreen extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Внимание: до конца семестра осталось $remainingWeeks ${weeksWord(remainingWeeks)}. '
-                      'Чтобы успеть до зачётной недели, сдайте контрольные нормативы или запишитесь на отработки.',
+                      tr('Внимание: до конца семестра осталось {0} {1}. Чтобы успеть до зачётной недели, сдайте контрольные нормативы или запишитесь на отработки.', [remainingWeeks, weeksWord(remainingWeeks)]),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -428,7 +423,7 @@ class FvScreen extends StatelessWidget {
           ] else ...[
             const SizedBox(height: 4),
             Text(
-              'Все требования выполнены: 60/60 баллов и не менее 25 посещений.',
+              tr('Все требования выполнены: 60/60 баллов и не менее 25 посещений.'),
               style: TextStyle(
                 fontSize: 12,
                 color: textColor.withValues(alpha: 0.8),
@@ -533,7 +528,7 @@ class FvScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Преподаватель',
+                      tr('Преподаватель'),
                       style: TextStyle(
                         fontSize: 11,
                         color: colorScheme.onSurfaceVariant,
@@ -576,7 +571,7 @@ class FvScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Место проведения занятий',
+                      tr('Место проведения занятий'),
                       style: TextStyle(
                         fontSize: 11,
                         color: colorScheme.onSurfaceVariant,
@@ -624,7 +619,7 @@ class FvScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Нет активных записей',
+              tr('Нет активных записей'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -633,7 +628,7 @@ class FvScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Запись на занятия по ФКиС открывается по расписанию кафедры ФВ в ЛКС',
+              tr('Запись на занятия по ФКиС открывается по расписанию кафедры ФВ в ЛКС'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
@@ -742,14 +737,14 @@ class FvScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Группа здоровья',
+                      tr('Группа здоровья'),
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
-                      data?.medGroup ?? 'Основная с плаванием',
+                      data?.medGroup ?? tr('Основная с плаванием'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -772,7 +767,7 @@ class FvScreen extends StatelessWidget {
                       Icon(Icons.pool_rounded, size: 14, color: colorScheme.onSecondaryContainer),
                       const SizedBox(width: 4),
                       Text(
-                        'Бассейн',
+                        tr('Бассейн'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -802,8 +797,8 @@ class FvScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     passport.expiryDate != null
-                        ? '${passport.isExpired ? 'Действовал до' : 'Действует до'}: ${passport.formattedFullDate}'
-                        : 'Справка действует до: ${data.medDate}',
+                        ? tr(passport.isExpired ? 'Действовал до: {0}' : 'Действует до: {0}', [passport.formattedFullDate])
+                        : tr('Справка действует до: {0}', [data.medDate]),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: passport.needsAttention ? FontWeight.w600 : FontWeight.w500,
@@ -867,7 +862,7 @@ class FvScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Семестр ${item.term}',
+                  tr('Семестр {0}', [item.term]),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -883,7 +878,7 @@ class FvScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${item.points} б.',
+                        tr('{0} б.', [item.points]),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -899,7 +894,7 @@ class FvScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${item.attend} пос.',
+                        tr('{0} пос.', [item.attend]),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

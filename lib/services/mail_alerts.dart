@@ -1,4 +1,5 @@
 import '../models/mail_message.dart';
+import '../l10n/l10n.dart';
 
 /// Letters to notify about after a background look at the newest inbox letters:
 /// unread ones that arrived after the last check (mailbox UIDs only grow).
@@ -19,10 +20,5 @@ import '../models/mail_message.dart';
 }
 
 /// "1 новое письмо", "3 новых письма", "12 новых писем".
-String newLettersCount(int n) {
-  final mod10 = n % 10;
-  final mod100 = n % 100;
-  if (mod10 == 1 && mod100 != 11) return '$n новое письмо';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return '$n новых письма';
-  return '$n новых писем';
-}
+String newLettersCount(int n) =>
+    '$n ${plural(n, 'новое письмо', 'новых письма', 'новых писем', en: 'new email', enMany: 'new emails')}';

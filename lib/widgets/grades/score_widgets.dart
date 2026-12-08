@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/discipline_progress.dart';
+import '../../l10n/l10n.dart';
 
 /// Colour of a 5-point grade; null (not judged yet) is the theme's neutral.
 Color gradeColor(int? grade, ColorScheme scheme) {
@@ -19,11 +20,11 @@ Color gradeColor(int? grade, ColorScheme scheme) {
 }
 
 String gradeLabel(int? grade) => switch (grade) {
-  5 => 'идёт на «5»',
-  4 => 'идёт на «4»',
-  3 => 'идёт на «3»',
-  2 => 'недобор',
-  _ => 'ещё нет баллов',
+  5 => tr('идёт на «5»'),
+  4 => tr('идёт на «4»'),
+  3 => tr('идёт на «3»'),
+  2 => tr('недобор'),
+  _ => tr('ещё нет баллов'),
 };
 
 /// Big "48 из 100" with the grade the discipline is on.
@@ -41,8 +42,8 @@ class DisciplineScore extends StatelessWidget {
 
     return Semantics(
       label: graded
-          ? 'Набрано ${disc.scoredModulePoints}${max != null ? ' из $max' : ''} баллов, ${gradeLabel(grade)}'
-          : 'Баллов пока нет${max != null ? ', максимум $max' : ''}',
+          ? tr('Набрано {0}{1} баллов, {2}', [disc.scoredModulePoints, max != null ? tr(' из {0}', [max]) : '', gradeLabel(grade)])
+          : tr('Баллов пока нет{0}', [max != null ? tr(', максимум {0}', [max]) : '']),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -119,13 +120,13 @@ class _ModuleSegment extends StatelessWidget {
 
     final String points;
     if (score != null) {
-      points = max != null ? '$score/$max' : '$score б.';
+      points = max != null ? '$score/$max' : tr('{0} б.', [score]);
     } else {
-      points = max != null ? 'до $max' : 'нет баллов';
+      points = max != null ? tr('до {0}', [max]) : tr('нет баллов');
     }
 
     return Semantics(
-      label: '${module.title}: ${score != null ? 'набрано $points' : 'не оценён, $points'}',
+      label: '${module.title}: ${score != null ? tr('набрано {0}', [points]) : tr('не оценён, {0}', [points])}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -163,7 +164,7 @@ class _ModuleSegment extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              module.title.replaceFirst('Модуль ', 'М'),
+              module.title.replaceFirst('Модуль ', tr('М')),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: scheme.onSurfaceVariant),
@@ -216,7 +217,7 @@ class SemesterScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Баллы за семестр',
+                      tr('Баллы за семестр'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: scheme.onPrimaryContainer),
                     ),
                     const SizedBox(height: 4),
@@ -234,7 +235,7 @@ class SemesterScoreCard extends StatelessWidget {
                           ),
                           if (max != null)
                             TextSpan(
-                              text: '  из $max',
+                              text: tr('  из {0}', [max]),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -256,7 +257,7 @@ class SemesterScoreCard extends StatelessWidget {
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: scheme.onPrimaryContainer),
                     ),
                     Text(
-                      'от возможных ${score.gradedMax}',
+                      tr('от возможных {0}', [score.gradedMax]),
                       style: TextStyle(fontSize: 10.5, color: scheme.onPrimaryContainer.withValues(alpha: 0.75)),
                     ),
                   ],
@@ -292,8 +293,8 @@ class SemesterScoreCard extends StatelessWidget {
             children: [
               Text(
                 score.gradedModules == 0
-                    ? 'Модули ещё не оценены'
-                    : 'Оценено модулей: ${score.gradedModules} из ${score.totalModules}',
+                    ? tr('Модули ещё не оценены')
+                    : tr('Оценено модулей: {0} из {1}', [score.gradedModules, score.totalModules]),
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: scheme.onPrimaryContainer),
               ),
               for (final grade in const [5, 4, 3, 2])
@@ -329,7 +330,7 @@ class _GradeCount extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            grade == 2 ? 'недобор: $count' : 'на «$grade»: $count',
+            grade == 2 ? tr('недобор: {0}', [count]) : tr('на «{0}»: {1}', [grade, count]),
             style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: scheme.onSurface),
           ),
         ],

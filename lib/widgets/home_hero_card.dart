@@ -6,6 +6,10 @@ import '../providers/schedule_provider.dart';
 import 'qr_pass_dialog.dart';
 import 'live_activity_settings_sheet.dart';
 import '../constants/moscow_time.dart';
+import '../constants/new_year_season.dart';
+import '../providers/theme_provider.dart';
+import 'festive_decorations.dart';
+import '../l10n/l10n.dart';
 
 class HomeHeroCard extends StatefulWidget {
   final VoidCallback onOpenSchedule;
@@ -57,10 +61,10 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
     super.dispose();
   }
 
-  String _getBaumanGreeting(String studentName) =>
-      HomeGreetings.forTime(DateTime.now(), studentName);
+  String _getBaumanGreeting(String studentName, {required bool festive}) =>
+      HomeGreetings.forTime(DateTime.now(), studentName, festive: festive);
 
-  static const _weekdaysShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  static List<String> get _weekdaysShort => [tr('Пн'), tr('Вт'), tr('Ср'), tr('Чт'), tr('Пт'), tr('Сб'), tr('Вс')];
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +73,11 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
 
     final auth = context.watch<AuthProvider>();
     final sched = context.watch<ScheduleProvider>();
+    // Like BmstuApp, tolerate trees without a ThemeProvider (widget tests)
+    var festive = false;
+    try {
+      festive = context.select<ThemeProvider, bool>((t) => t.showFestive);
+    } on ProviderNotFoundException catch (_) {}
 
     final user = auth.userProfile;
     final status = sched.getLivePairStatus();
@@ -100,26 +109,22 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
     String? when;
     if (lesson != null) {
       if (isInProgress) {
-        when = 'до ${lesson.endTime}';
+        when = tr('до {0}', [lesson.endTime], 'time');
       } else if (lesson.day != MoscowTime.now().weekday) {
         when = '${_weekdaysShort[(lesson.day - 1).clamp(0, 6)]}, ${lesson.startTime}';
-        headline = 'Следующая пара';
+        headline = tr('Следующая пара');
       } else {
-        when = 'в ${lesson.startTime}';
+        when = tr('в {0}', [lesson.startTime]);
       }
     }
 
     final onCard = Colors.white;
     final dim = Colors.white.withValues(alpha: 0.85);
-    final greeting = _getBaumanGreeting(user?.firstName ?? '').split('\n');
+    final greeting = _getBaumanGreeting(user?.firstName ?? '', festive: festive).split('\n');
+    final countdown = festive ? NewYearSeason.countdownLabel(MoscowTime.now()) : null;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      decoration: BoxDecoration(
-        color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(24),
-      ),
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(14, festive ? 18 : 12, 14, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -143,6 +148,16 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    if (countdown != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          '🎁 $countdown',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: onCard),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -155,7 +170,7 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
                     studentName: user.fullName,
                     groupTitle: user.groupTitle,
                   ),
-                  tooltip: 'Пропуск',
+                  tooltip: tr('Пропуск'),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.2),
                     foregroundColor: onCard,
@@ -243,11 +258,11 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
                 children: [
                   Expanded(
                     child: Text(
-                      todayLessons.isEmpty ? 'Сегодня пар нет' : 'Сегодня пар: ${todayLessons.length}',
+                      todayLessons.isEmpty ? tr('Сегодня пар нет') : tr('Сегодня пар: {0}', [todayLessons.length]),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: dim),
                     ),
                   ),
-                  Text('Расписание', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: onCard)),
+                  Text(tr('Расписание'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: onCard)),
                   Icon(Icons.chevron_right_rounded, size: 16, color: onCard),
                 ],
               ),
@@ -255,6 +270,23 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
           ),
         ],
       ),
+    );
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: !festive
+          ? content
+          : Stack(
+              children: [
+                content,
+                const Positioned(top: 0, left: 12, right: 12, child: Garland()),
+              ],
+            ),
     );
   }
 }
@@ -265,48 +297,79 @@ class _HomeHeroCardState extends State<HomeHeroCard> with WidgetsBindingObserver
 /// second for the countdown, so it must stay the same within a part of the day
 /// and change from one day to the next.
 class HomeGreetings {
-  static const _morning = [
-    ('Доброе утро', '☕', 'Кофе выпит, гранит науки ждёт!'),
-    ('Доброе утро', '🌅', 'Первая пара сама себя не посетит.'),
-    ('С добрым утром', '🎒', 'Пропуск, конспект, зарядка — проверь всё.'),
-    ('Доброе утро', '⚙️', 'Сегодня отличный день, чтобы сдать лабу.'),
-    ('Подъём', '⏰', 'До ГУКа ещё надо доехать — не тяни.'),
+  static List<(String, String, String)> get _morning => [
+    (tr('Доброе утро'), '☕', tr('Кофе выпит, гранит науки ждёт!')),
+    (tr('Доброе утро'), '🌅', tr('Первая пара сама себя не посетит.')),
+    (tr('С добрым утром'), '🎒', tr('Пропуск, конспект, зарядка — проверь всё.')),
+    (tr('Доброе утро'), '⚙️', tr('Сегодня отличный день, чтобы сдать лабу.')),
+    (tr('Подъём'), '⏰', tr('До ГУКа ещё надо доехать — не тяни.')),
   ];
-  static const _day = [
-    ('Привет', '🚀', 'Держи хвост пистолетом, а лабы — сданными!'),
-    ('Привет', '🧮', 'Половина дня позади, половина формул впереди.'),
-    ('Здравствуй', '🍜', 'Не забудь пообедать между парами.'),
-    ('Привет', '📐', 'Чертёж сам себя не начертит.'),
-    ('Хорошего дня', '💡', 'Задай вопрос на семинаре — это засчитывается.'),
+  static List<(String, String, String)> get _day => [
+    (tr('Привет'), '🚀', tr('Держи хвост пистолетом, а лабы — сданными!')),
+    (tr('Привет'), '🧮', tr('Половина дня позади, половина формул впереди.')),
+    (tr('Здравствуй'), '🍜', tr('Не забудь пообедать между парами.')),
+    (tr('Привет'), '📐', tr('Чертёж сам себя не начертит.')),
+    (tr('Хорошего дня'), '💡', tr('Задай вопрос на семинаре — это засчитывается.')),
   ];
-  static const _evening = [
-    ('Добрый вечер', '📚', 'Время закрывать хвосты и готовиться к РК!'),
-    ('Добрый вечер', '📝', 'Самое время разобрать сегодняшний конспект.'),
-    ('Добрый вечер', '🧪', 'Отчёт по лабе лучше написать сегодня, чем в ночь перед сдачей.'),
-    ('Вечер добрый', '🎧', 'Пары закончились — можно и выдохнуть.'),
-    ('Добрый вечер', '🗓', 'Загляни в расписание на завтра, чтобы утром не бежать.'),
+  static List<(String, String, String)> get _evening => [
+    (tr('Добрый вечер'), '📚', tr('Время закрывать хвосты и готовиться к РК!')),
+    (tr('Добрый вечер'), '📝', tr('Самое время разобрать сегодняшний конспект.')),
+    (tr('Добрый вечер'), '🧪', tr('Отчёт по лабе лучше написать сегодня, чем в ночь перед сдачей.')),
+    (tr('Вечер добрый'), '🎧', tr('Пары закончились — можно и выдохнуть.')),
+    (tr('Добрый вечер'), '🗓', tr('Загляни в расписание на завтра, чтобы утром не бежать.')),
   ];
-  static const _night = [
-    ('Ночь в Бауманке', '🌙', 'Слава роботам и крепким нервам!'),
-    ('Доброй ночи', '😴', 'Сон тоже входит в подготовку к экзамену.'),
-    ('Доброй ночи', '🦉', 'Курсовая подождёт до утра. Наверное.'),
-    ('Глубокая ночь', '✨', 'Закрывай ноутбук — завтра первая пара.'),
+  static List<(String, String, String)> get _night => [
+    (tr('Ночь в Бауманке'), '🌙', tr('Слава роботам и крепким нервам!')),
+    (tr('Доброй ночи'), '😴', tr('Сон тоже входит в подготовку к экзамену.')),
+    (tr('Доброй ночи'), '🦉', tr('Курсовая подождёт до утра. Наверное.')),
+    (tr('Глубокая ночь'), '✨', tr('Закрывай ноутбук — завтра первая пара.')),
   ];
-  static const _weekend = [
-    ('Хороших выходных', '🛋', 'Отдыхай, а дедлайны подождут до понедельника.'),
-    ('Хороших выходных', '🌿', 'Самое время доделать то, что копилось всю неделю.'),
-    ('Привет', '🎮', 'Заслуженный отдых — тоже часть учёбы.'),
-    ('Привет', '☀️', 'В выходные пар нет, а ДЗ — есть. Но можно и погулять.'),
+  static List<(String, String, String)> get _weekend => [
+    (tr('Хороших выходных'), '🛋', tr('Отдыхай, а дедлайны подождут до понедельника.')),
+    (tr('Хороших выходных'), '🌿', tr('Самое время доделать то, что копилось всю неделю.')),
+    (tr('Привет'), '🎮', tr('Заслуженный отдых — тоже часть учёбы.')),
+    (tr('Привет'), '☀️', tr('В выходные пар нет, а ДЗ — есть. Но можно и погулять.')),
   ];
 
-  static String forTime(DateTime now, String studentName) {
+  // New Year season (see NewYearSeason): December, the holidays, then the winter session
+  static List<(String, String, String)> get _december => [
+    (tr('Привет'), '🎄', tr('Закрой хвосты до курантов — и в январь налегке.')),
+    (tr('Привет'), '❄️', tr('Зачётная неделя: снег идёт, зачёты сдаются.')),
+    (tr('Привет'), '🎅', tr('Дед Мороз тоже смотрит, кто сдал лабы вовремя.')),
+    (tr('Привет'), '🍊', tr('Мандарины на столе, РК в расписании — держимся!')),
+    (tr('Привет'), '⛄', tr('Лепим снеговика после пар, а не вместо них.')),
+  ];
+  static List<(String, String, String)> get _newYearsEve => [
+    (tr('С наступающим'), '🥂', tr('Пусть в новом году все зачёты будут автоматом!')),
+    (tr('С наступающим'), '🎆', tr('Загадай желание: сессию без пересдач.')),
+  ];
+  static List<(String, String, String)> get _holidays => [
+    (tr('С Новым годом'), '🎉', tr('Отдыхай — сессия подождёт пару дней.')),
+    (tr('С Новым годом'), '🎄', tr('Оливье доеден? Пора открыть билеты.')),
+    (tr('С праздниками'), '✨', tr('Новый год — новые зачётки. Ну, почти.')),
+  ];
+  static List<(String, String, String)> get _winterSession => [
+    (tr('Привет'), '❄️', tr('Сессия — это как зима: главное, одеться по погоде.')),
+    (tr('Удачи на сессии'), '🍀', tr('Пятёрки — в зачётку, ёлку — до Старого Нового года.')),
+    (tr('Привет'), '☃️', tr('Ещё немного — и каникулы. Настоящие.')),
+  ];
+
+  static List<(String, String, String)> _festivePool(DateTime now) {
+    if (now.month == DateTime.december) return now.day == 31 ? _newYearsEve : _december;
+    return now.day <= 8 ? _holidays : _winterSession;
+  }
+
+  static String forTime(DateTime now, String studentName, {bool festive = false}) {
     final name = studentName.isNotEmpty ? ', $studentName' : '';
     final hour = now.hour;
     final isNight = hour >= 23 || hour < 6;
     final isWeekend = now.weekday == DateTime.saturday || now.weekday == DateTime.sunday;
+    final isNewYearNight = now.month == DateTime.january && now.day == 1 && hour < 6;
 
     final List<(String, String, String)> pool;
-    if (isNight) {
+    if (festive && NewYearSeason.isActive(now) && (isNewYearNight || !isNight)) {
+      pool = _festivePool(now);
+    } else if (isNight) {
       pool = _night;
     } else if (isWeekend) {
       pool = _weekend;

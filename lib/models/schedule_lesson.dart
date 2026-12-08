@@ -1,13 +1,26 @@
+import '../l10n/l10n.dart';
+import 'campus.dart';
+
 class ScheduleAudience {
   final String name;
   final String? building;
   final String? uuid;
 
+  /// The campus (`root_uuid` in LKS) and the building's code on its map,
+  /// when LKS told where the audience is.
+  final String? campusUuid;
+  final String? mapCode;
+
   ScheduleAudience({
     required this.name,
     this.building,
     this.uuid,
+    this.campusUuid,
+    this.mapCode,
   });
+
+  /// The building to show on the campus map, if known.
+  CampusBuilding? get mapBuilding => CampusBuilding.find(campusUuid, mapCode);
 
   String get formattedText {
     if (building != null && building!.isNotEmpty && building != 'None') {
@@ -20,6 +33,8 @@ class ScheduleAudience {
         'name': name,
         'building': building,
         'uuid': uuid,
+        if (campusUuid != null) 'campusUuid': campusUuid,
+        if (mapCode != null) 'mapCode': mapCode,
       };
 
   factory ScheduleAudience.fromJson(Map<String, dynamic> json) =>
@@ -27,6 +42,8 @@ class ScheduleAudience {
         name: json['name'] as String? ?? '—',
         building: json['building'] as String?,
         uuid: json['uuid'] as String?,
+        campusUuid: json['campusUuid'] as String?,
+        mapCode: json['mapCode'] as String?,
       );
 }
 
@@ -50,7 +67,7 @@ class ScheduleTeacher {
     if (initials.isNotEmpty) {
       return '$lastName $initials'.trim();
     }
-    return lastName.isNotEmpty ? lastName : 'Кафедра';
+    return lastName.isNotEmpty ? lastName : tr('Кафедра');
   }
 
   String get fullName {
@@ -58,7 +75,7 @@ class ScheduleTeacher {
     if (parts.isNotEmpty) {
       return parts.join(' ');
     }
-    return 'Преподаватель кафедры';
+    return tr('Преподаватель кафедры');
   }
 
   Map<String, dynamic> toJson() => {
@@ -148,8 +165,8 @@ class ScheduleLesson {
 
   String? get subgroupLabel {
     if (subgroups.isEmpty) return null;
-    if (subgroups.length == 1) return '${subgroups.first} подгр.';
-    return '${subgroups.join(', ')} подгр.';
+    if (subgroups.length == 1) return tr('{0} подгр.', [subgroups.first]);
+    return tr('{0} подгр.', [subgroups.join(', ')]);
   }
 
   String get audiencesFormatted {
@@ -160,14 +177,14 @@ class ScheduleLesson {
   String get displayAudiences => audiencesFormatted;
 
   String get teachersFormatted {
-    if (teachers.isEmpty) return 'Кафедра';
+    if (teachers.isEmpty) return tr('Кафедра');
     return teachers.map((t) => t.formattedName).join(', ');
   }
 
   String get displayTeachers => teachersFormatted;
 
   String get teachersFullFormatted {
-    if (teachers.isEmpty) return 'Кафедра';
+    if (teachers.isEmpty) return tr('Кафедра');
     return teachers.map((t) => t.fullName).join(', ');
   }
 
@@ -175,33 +192,33 @@ class ScheduleLesson {
     switch (actType.toLowerCase()) {
       case 'lecture':
       case 'лекция':
-        return 'Лекция';
+        return tr('Лекция');
       case 'seminar':
       case 'семинар':
-        return 'Семинар';
+        return tr('Семинар');
       case 'lab':
       case 'лабораторная':
       case 'лабораторная работа':
-        return 'Лабораторная';
+        return tr('Лабораторная');
       case 'military':
       case 'военная кафедра':
       case 'вк':
-        return 'Военная кафедра';
+        return tr('Военная кафедра');
       case 'elective':
       case 'факультатив':
-        return 'Факультатив';
+        return tr('Факультатив');
       case 'consultation':
       case 'консультация':
-        return 'Консультация';
+        return tr('Консультация');
       default:
-        return actType.isNotEmpty ? actType : 'Занятие';
+        return actType.isNotEmpty ? actType : tr('Занятие');
     }
   }
 
   String get weekTitle {
-    if (isNumerator) return 'Числ.';
-    if (isDenominator) return 'Знам.';
-    return 'Все нед.';
+    if (isNumerator) return tr('Числ.');
+    if (isDenominator) return tr('Знам.');
+    return tr('Все нед.');
   }
 
   Map<String, dynamic> toJson() => {

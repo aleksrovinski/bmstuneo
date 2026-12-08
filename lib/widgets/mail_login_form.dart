@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/mail_provider.dart';
 import '../services/mail_service.dart';
+import '../l10n/l10n.dart';
 
 /// Sign-in to the student mail (student.bmstu.ru). Offers the saved LKS login,
 /// which is usually the same unified BMSTU account.
@@ -42,7 +43,7 @@ class _MailLoginFormState extends State<MailLoginForm> {
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Введите логин и пароль от почты'),
+          content: Text(tr('Введите логин и пароль от почты')),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -108,13 +109,13 @@ class _MailLoginFormState extends State<MailLoginForm> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Студенческая почта',
+                tr('Студенческая почта'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 6),
               Text(
-                'Ящик @${MailService.host}. Логин и пароль обычно те же, что у единой учётной записи МГТУ',
+                tr('Ящик @{0}. Логин и пароль обычно те же, что у единой учётной записи МГТУ', [MailService.host]),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, height: 1.35, color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -150,7 +151,7 @@ class _MailLoginFormState extends State<MailLoginForm> {
                 autofillHints: const [AutofillHints.username, AutofillHints.email],
                 decoration: _decoration(
                   theme,
-                  hint: 'логин или логин@${MailService.host}',
+                  hint: tr('логин или логин@{0}', [MailService.host]),
                   icon: Icons.alternate_email_rounded,
                 ),
               ),
@@ -165,10 +166,10 @@ class _MailLoginFormState extends State<MailLoginForm> {
                 onSubmitted: (_) => _submit(),
                 decoration: _decoration(
                   theme,
-                  hint: 'пароль от почты',
+                  hint: tr('пароль от почты'),
                   icon: Icons.lock_outline_rounded,
                   suffix: IconButton(
-                    tooltip: _obscurePassword ? 'Показать пароль' : 'Скрыть пароль',
+                    tooltip: _obscurePassword ? tr('Показать пароль') : tr('Скрыть пароль'),
                     icon: Icon(
                       _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                       size: 20,
@@ -191,7 +192,7 @@ class _MailLoginFormState extends State<MailLoginForm> {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5, color: theme.colorScheme.onPrimary),
                       )
-                    : const Text('Войти в почту', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    : Text(tr('Войти в почту'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
               if (lksLogin != null) ...[
                 const SizedBox(height: 12),
@@ -199,7 +200,7 @@ class _MailLoginFormState extends State<MailLoginForm> {
                   onPressed: busy ? null : () => context.read<MailProvider>().loginWithLks(),
                   icon: const Icon(Icons.badge_outlined, size: 18),
                   label: Text(
-                    'Войти с данными ЛКС ($lksLogin)',
+                    tr('Войти с данными ЛКС ({0})', [lksLogin]),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
@@ -211,7 +212,7 @@ class _MailLoginFormState extends State<MailLoginForm> {
               ],
               const SizedBox(height: 20),
               Text(
-                'Данные отправляются только на ${MailService.host} и хранятся в защищённом хранилище устройства.',
+                tr('Данные отправляются только на {0} и хранятся в защищённом хранилище устройства.', [MailService.host]),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,

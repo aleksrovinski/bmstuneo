@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/session_result.dart';
+import '../l10n/l10n.dart';
 
 /// Colored grade pill used by the session results table and the profile card.
 class SessionGradeBadge extends StatelessWidget {
@@ -58,10 +59,5 @@ class SessionGradeBadge extends StatelessWidget {
   }
 }
 
-String disciplinesWord(int count) {
-  if (count % 10 == 1 && count % 100 != 11) return 'дисциплина';
-  if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) {
-    return 'дисциплины';
-  }
-  return 'дисциплин';
-}
+String disciplinesWord(int count) =>
+    plural(count, 'дисциплина', 'дисциплины', 'дисциплин', en: 'subject', enMany: 'subjects');

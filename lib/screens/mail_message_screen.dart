@@ -6,6 +6,7 @@ import '../models/mail_message.dart';
 import '../providers/mail_provider.dart';
 import '../widgets/mail_common.dart';
 import 'mail_compose_screen.dart';
+import '../l10n/l10n.dart';
 
 /// One letter: headers, text, attachments; reply, forward, delete.
 class MailMessageScreen extends StatefulWidget {
@@ -54,7 +55,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
   Future<void> _compose(MailDraft draft) async {
     final sent = await MailComposeScreen.open(context, initial: draft);
     if (sent == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Письмо отправлено')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Письмо отправлено'))));
     }
   }
 
@@ -77,11 +78,11 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Удалить навсегда?'),
-          content: const Text('Письмо будет удалено из корзины без возможности восстановления.'),
+          title: Text(tr('Удалить навсегда?')),
+          content: Text(tr('Письмо будет удалено из корзины без возможности восстановления.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Отмена'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Удалить'))),
           ],
         ),
       );
@@ -93,7 +94,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
     try {
       await mail.delete(widget.mailbox, widget.summary.uid);
       navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(inTrash ? 'Письмо удалено' : 'Письмо перемещено в корзину')));
+      messenger.showSnackBar(SnackBar(content: Text(inTrash ? tr('Письмо удалено') : tr('Письмо перемещено в корзину'))));
     } catch (e) {
       _showError(e);
     }
@@ -136,22 +137,22 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
       appBar: AppBar(
         actions: [
           IconButton(
-            tooltip: 'Удалить',
+            tooltip: tr('Удалить'),
             icon: const Icon(Icons.delete_outline_rounded),
             onPressed: _delete,
           ),
           PopupMenuButton<String>(
-            tooltip: 'Ещё',
+            tooltip: tr('Ещё'),
             enabled: message != null,
             onSelected: (value) {
               if (value == 'replyAll') _reply(all: true);
               if (value == 'forward') _forward();
               if (value == 'unread') _markUnread();
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'replyAll', child: Text('Ответить всем')),
-              PopupMenuItem(value: 'forward', child: Text('Переслать')),
-              PopupMenuItem(value: 'unread', child: Text('Отметить непрочитанным')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'replyAll', child: Text(tr('Ответить всем'))),
+              PopupMenuItem(value: 'forward', child: Text(tr('Переслать'))),
+              PopupMenuItem(value: 'unread', child: Text(tr('Отметить непрочитанным'))),
             ],
           ),
         ],
@@ -172,7 +173,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
                       child: FilledButton.tonalIcon(
                         onPressed: () => _reply(all: false),
                         icon: const Icon(Icons.reply_rounded),
-                        label: const Text('Ответить'),
+                        label: Text(tr('Ответить')),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -180,7 +181,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _forward,
                         icon: const Icon(Icons.forward_rounded),
-                        label: const Text('Переслать'),
+                        label: Text(tr('Переслать')),
                       ),
                     ),
                   ],
@@ -205,7 +206,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
             FilledButton.tonalIcon(
               onPressed: _load,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Повторить'),
+              label: Text(tr('Повторить')),
             ),
           ],
         ),
@@ -222,7 +223,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         SelectableText(
-          message.subject.isEmpty ? '(без темы)' : message.subject,
+          message.subject.isEmpty ? tr('(без темы)') : message.subject,
           style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, height: 1.25, color: theme.colorScheme.onSurface),
         ),
         const SizedBox(height: 16),
@@ -236,7 +237,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    from?.display ?? 'Без отправителя',
+                    from?.display ?? tr('Без отправителя'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface),
                   ),
                   if (from != null && from.name.isNotEmpty) SelectableText(from.email, style: muted),
@@ -250,8 +251,8 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        if (message.to.isNotEmpty) _Recipients(label: 'Кому', addresses: message.to),
-        if (message.cc.isNotEmpty) _Recipients(label: 'Копия', addresses: message.cc),
+        if (message.to.isNotEmpty) _Recipients(label: tr('Кому'), addresses: message.to),
+        if (message.cc.isNotEmpty) _Recipients(label: tr('Копия'), addresses: message.cc),
         if (message.attachments.isNotEmpty) ...[
           const SizedBox(height: 12),
           for (final a in message.attachments)
@@ -280,7 +281,7 @@ class _MailMessageScreenState extends State<MailMessageScreen> {
         ],
         Divider(height: 28, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         if (message.text.isEmpty)
-          Text('Письмо без текста', style: muted.copyWith(fontStyle: FontStyle.italic))
+          Text(tr('Письмо без текста'), style: muted.copyWith(fontStyle: FontStyle.italic))
         else
           SelectableText(
             message.text,

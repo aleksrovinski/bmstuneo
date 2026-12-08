@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 class OfflineStatusBanner extends StatelessWidget {
   final String? message;
@@ -20,14 +21,14 @@ class OfflineStatusBanner extends StatelessWidget {
 
     final bannerText = message?.isNotEmpty == true
         ? message!
-        : 'Офлайн-режим (сохранённая копия)';
+        : tr('Офлайн-режим (сохранённая копия)');
 
     String? timeStr;
     if (lastUpdated != null) {
       final dt = lastUpdated!;
       final minStr = dt.minute.toString().padLeft(2, '0');
       final hourStr = dt.hour.toString().padLeft(2, '0');
-      timeStr = '${dt.day}.${dt.month.toString().padLeft(2, '0')} в $hourStr:$minStr';
+      timeStr = tr('{0}.{1} в {2}:{3}', [dt.day, dt.month.toString().padLeft(2, '0'), hourStr, minStr]);
     }
 
     return Container(
@@ -67,7 +68,7 @@ class OfflineStatusBanner extends StatelessWidget {
                 if (timeStr != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Данные от $timeStr',
+                    tr('Данные от {0}', [timeStr]),
                     style: TextStyle(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,
@@ -82,7 +83,7 @@ class OfflineStatusBanner extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.refresh_rounded, size: 18),
               onPressed: onRetry,
-              tooltip: 'Повторить попытку',
+              tooltip: tr('Повторить попытку'),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               color: colorScheme.primary,

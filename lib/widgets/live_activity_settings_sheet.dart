@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/schedule_provider.dart';
 import '../services/widget_sync_service.dart';
+import '../l10n/l10n.dart';
 
 class LiveActivitySettingsSheet extends StatefulWidget {
   const LiveActivitySettingsSheet({super.key});
@@ -48,9 +49,9 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
         if (!granted) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Для показа Live Activity требуется разрешить уведомления в системе',
+                  tr('Для показа Live Activity требуется разрешить уведомления в системе'),
                 ),
               ),
             );
@@ -68,8 +69,8 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
         SnackBar(
           content: Text(
             value
-                ? 'Live Activity уведомление включено'
-                : 'Live Activity уведомление выключено',
+                ? tr('Live Activity уведомление включено')
+                : tr('Live Activity уведомление выключено'),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -110,7 +111,7 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
               Icon(Icons.notifications_active_rounded, color: theme.colorScheme.primary, size: 26),
               const SizedBox(width: 12),
               Text(
-                'Live Updates и виджет',
+                tr('Live Updates и виджет'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -136,7 +137,7 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Live Updates (Живое расписание)',
+                        tr('Live Updates (Живое расписание)'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -145,7 +146,7 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Шкала прогресса пары, таймер обратного отсчёта и статусная карточка на экране блокировки. Появляется только в дни пар.',
+                        tr('Шкала прогресса пары, таймер обратного отсчёта и статусная карточка на экране блокировки. Появляется только в дни пар.'),
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -180,7 +181,7 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
             tileColor: isDark ? theme.colorScheme.surfaceContainerHigh : theme.colorScheme.surfaceContainerLow,
             leading: Icon(Icons.widgets_rounded, color: theme.colorScheme.primary),
             title: Text(
-              'Добавить виджет на рабочий стол',
+              tr('Добавить виджет на рабочий стол'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -188,7 +189,7 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
               ),
             ),
             subtitle: Text(
-              'Живые часы и список пар на экране',
+              tr('Живые часы и список пар на экране'),
               style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -202,8 +203,8 @@ class _LiveActivitySettingsSheetState extends State<LiveActivitySettingsSheet> {
                 SnackBar(
                   content: Text(
                     pinned
-                        ? 'Запрос на добавление виджета отправлен'
-                        : 'Удерживайте палец на рабочем столе -> Виджеты -> BMSTU neo',
+                        ? tr('Запрос на добавление виджета отправлен')
+                        : tr('Удерживайте палец на рабочем столе -> Виджеты -> BMSTU neo'),
                   ),
                 ),
               );

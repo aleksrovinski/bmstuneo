@@ -6,6 +6,7 @@ import '../constants/app_mode.dart';
 import '../providers/auth_provider.dart';
 import '../providers/mail_provider.dart';
 import '../services/background_sync.dart';
+import '../l10n/l10n.dart';
 
 /// Settings switches for background notifications: progress (scores, new work,
 /// deadlines) for a signed-in student, new mail once the mail is signed in.
@@ -46,8 +47,8 @@ class _NotificationSettingsCardState extends State<NotificationSettingsCard> {
     });
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Уведомления запрещены в настройках телефона. Разрешите их для BMSTU neo и попробуйте снова.'),
+        SnackBar(
+          content: Text(tr('Уведомления запрещены в настройках телефона. Разрешите их для BMSTU neo и попробуйте снова.')),
         ),
       );
       return;
@@ -82,10 +83,9 @@ class _NotificationSettingsCardState extends State<NotificationSettingsCard> {
                 value: _enabled ?? false,
                 onChanged: (_enabled == null || _busy) ? null : (v) => _toggle(v, mail: false),
                 secondary: Icon(Icons.notifications_active_rounded, color: theme.colorScheme.primary),
-                title: const Text('Уведомления об успеваемости', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text(
-                  'Новые баллы за модули, выданные задания и сроки на этой неделе. '
-                  'Приложение проверяет ЛКС в фоне; данные не покидают телефон.',
+                title: Text(tr('Уведомления об успеваемости'), style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  tr('Новые баллы за модули, выданные задания и сроки на этой неделе. Приложение проверяет ЛКС в фоне; данные не покидают телефон.'),
                 ),
                 isThreeLine: true,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -102,10 +102,9 @@ class _NotificationSettingsCardState extends State<NotificationSettingsCard> {
                 value: _mailEnabled ?? false,
                 onChanged: (_mailEnabled == null || _busy) ? null : (v) => _toggle(v, mail: true),
                 secondary: Icon(Icons.mark_email_unread_rounded, color: theme.colorScheme.primary),
-                title: const Text('Новые письма', style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text(
-                  'Отправитель и тема новых писем в ящике @student.bmstu.ru. '
-                  'Приложение проверяет почту в фоне примерно раз в час.',
+                title: Text(tr('Новые письма'), style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  tr('Отправитель и тема новых писем в ящике @student.bmstu.ru. Приложение проверяет почту в фоне примерно раз в час.'),
                 ),
                 isThreeLine: true,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

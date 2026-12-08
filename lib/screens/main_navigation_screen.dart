@@ -21,6 +21,7 @@ import '../services/widget_sync_service.dart';
 import '../widgets/app_update_dialog.dart';
 import 'mail_message_screen.dart';
 import 'mail_screen.dart';
+import '../l10n/l10n.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -189,26 +190,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> with Widget
     ];
 
     final destinations = [
-      const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Главная'),
-      const NavigationDestination(
+      NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: tr('Главная')),
+      NavigationDestination(
         icon: Icon(Icons.school_outlined),
         selectedIcon: Icon(Icons.school_rounded),
-        label: 'Прогресс',
+        label: tr('Прогресс'),
       ),
-      const NavigationDestination(
+      NavigationDestination(
         icon: Icon(Icons.calendar_month_outlined),
         selectedIcon: Icon(Icons.calendar_month_rounded),
-        label: 'Расписание',
+        label: tr('Расписание'),
       ),
       NavigationDestination(
         icon: Badge(isLabelVisible: showFvBadge, child: const Icon(Icons.fitness_center_outlined)),
         selectedIcon: Badge(isLabelVisible: showFvBadge, child: const Icon(Icons.fitness_center_rounded)),
-        label: 'ФКиС',
+        label: tr('ФКиС'),
       ),
-      const NavigationDestination(
+      NavigationDestination(
         icon: Icon(Icons.person_outline_rounded),
         selectedIcon: Icon(Icons.person_rounded),
-        label: 'Профиль',
+        label: tr('Профиль'),
       ),
     ];
 
@@ -285,14 +286,14 @@ class _ReauthBanner extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Сессия ЛКС истекла — показаны сохранённые данные',
+                  tr('Сессия ЛКС истекла — показаны сохранённые данные'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onErrorContainer),
                 ),
               ),
               TextButton(
                 onPressed: () => LoginScreen.showReauth(context),
                 style: TextButton.styleFrom(foregroundColor: scheme.onErrorContainer),
-                child: const Text('Войти', style: TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(tr('Войти'), style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
           ),

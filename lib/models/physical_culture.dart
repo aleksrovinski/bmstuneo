@@ -1,23 +1,24 @@
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 enum HealthPassportState { unknown, valid, expiringSoon, expired }
 
 class HealthPassportInfo {
   static const int warningWindowDays = 30;
 
-  static const _monthsGenitive = [
-    'января',
-    'февраля',
-    'марта',
-    'апреля',
-    'мая',
-    'июня',
-    'июля',
-    'августа',
-    'сентября',
-    'октября',
-    'ноября',
-    'декабря',
+  static List<String> get _monthsGenitive => [
+    tr('января'),
+    tr('февраля'),
+    tr('марта'),
+    tr('апреля'),
+    tr('мая'),
+    tr('июня'),
+    tr('июля'),
+    tr('августа'),
+    tr('сентября'),
+    tr('октября'),
+    tr('ноября'),
+    tr('декабря'),
   ];
 
   final HealthPassportState state;
@@ -84,19 +85,7 @@ class HealthPassportInfo {
   }
 
   static String daysWord(int n) {
-    final absN = n.abs();
-    final mod100 = absN % 100;
-    if (mod100 >= 11 && mod100 <= 14) return 'дней';
-    switch (absN % 10) {
-      case 1:
-        return 'день';
-      case 2:
-      case 3:
-      case 4:
-        return 'дня';
-      default:
-        return 'дней';
-    }
+    return plural(n, 'день', 'дня', 'дней', en: 'day', enMany: 'days');
   }
 
   bool get isExpired => state == HealthPassportState.expired;
@@ -117,38 +106,36 @@ class HealthPassportInfo {
   }
 
   String? get shortBadge {
-    if (isExpired) return 'Недействителен';
+    if (isExpired) return tr('Недействителен');
     if (isExpiringSoon && daysRemaining != null) {
-      return daysRemaining == 1 ? 'Истекает завтра' : 'Осталось $daysRemaining ${daysWord(daysRemaining!)}';
+      return daysRemaining == 1 ? tr('Истекает завтра') : tr('Осталось {0} {1}', [daysRemaining, daysWord(daysRemaining!)]);
     }
     return null;
   }
 
   String? get warningTitle {
-    if (isExpired) return 'Нужно продлить паспорт здоровья';
+    if (isExpired) return tr('Нужно продлить паспорт здоровья');
     if (isExpiringSoon && daysRemaining != null) {
       return daysRemaining == 1
-          ? 'Паспорт здоровья истекает завтра'
-          : 'Паспорт здоровья истекает через $daysRemaining ${daysWord(daysRemaining!)}';
+          ? tr('Паспорт здоровья истекает завтра')
+          : tr('Паспорт здоровья истекает через {0} {1}', [daysRemaining, daysWord(daysRemaining!)]);
     }
     return null;
   }
 
   String? get warningDescription {
     if (isExpired) {
-      return 'Срок действия закончился $formattedDate — сейчас посещать занятия ФКиС нельзя. '
-          'Обратитесь в Бауманскую поликлинику для продления.';
+      return tr('Срок действия закончился {0} — сейчас посещать занятия ФКиС нельзя. Обратитесь в Бауманскую поликлинику для продления.', [formattedDate]);
     }
     if (isExpiringSoon) {
-      return 'Действует до $formattedDate — начиная с этой даты посещать занятия ФКиС будет нельзя. '
-          'Обратитесь в Бауманскую поликлинику для продления.';
+      return tr('Действует до {0} — начиная с этой даты посещать занятия ФКиС будет нельзя. Обратитесь в Бауманскую поликлинику для продления.', [formattedDate]);
     }
     return null;
   }
 
   String? get homeSubtitle {
-    if (isExpired) return 'Действовал до $formattedDate · занятия ФКиС недоступны';
-    if (isExpiringSoon) return 'Действует до $formattedDate · продлите в поликлинике';
+    if (isExpired) return tr('Действовал до {0} · занятия ФКиС недоступны', [formattedDate]);
+    if (isExpiringSoon) return tr('Действует до {0} · продлите в поликлинике', [formattedDate]);
     return null;
   }
 }
@@ -293,11 +280,11 @@ class PhysicalCultureData {
     return PhysicalCultureData(
       studyPoints: 0,
       studyAttends: 0,
-      medGroup: 'Основная с плаванием',
-      medDate: 'Справка активна',
+      medGroup: tr('Основная с плаванием'),
+      medDate: tr('Справка активна'),
       medSwim: true,
       canBookStudy: true,
-      canBookStudyDisplay: 'Требуется авторизация',
+      canBookStudyDisplay: tr('Требуется авторизация'),
       groups: [],
       studyResults: [],
     );

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/moscow_time.dart';
+import '../constants/new_year_season.dart';
+import '../l10n/l10n.dart';
 
 enum AppThemeMode {
   system,
@@ -10,11 +13,11 @@ enum AppThemeMode {
   String get title {
     switch (this) {
       case AppThemeMode.system:
-        return 'Системная';
+        return tr('Системная');
       case AppThemeMode.light:
-        return 'Светлая';
+        return tr('Светлая');
       case AppThemeMode.dark:
-        return 'Тёмная';
+        return tr('Тёмная');
     }
   }
 
@@ -41,8 +44,10 @@ enum AppAccentColor {
   amber(Color(0xFFF59E0B), 'Янтарный');
 
   final Color color;
-  final String title;
-  const AppAccentColor(this.color, this.title);
+  final String _title;
+  const AppAccentColor(this.color, this._title);
+
+  String get title => tr(_title);
 }
 
 /// Bundled with the app (assets/fonts), see pubspec.yaml.
@@ -51,12 +56,19 @@ const String appFontFamily = 'Onest';
 class ThemeProvider with ChangeNotifier {
   static const _keyThemeMode = 'bmstu_pref_theme_mode_v2';
   static const _keyAccentColor = 'bmstu_pref_accent_color_v2';
+  static const _keyFestive = 'bmstu_pref_festive_v1';
 
   AppThemeMode _themeMode = AppThemeMode.system;
   AppAccentColor _accentColor = AppAccentColor.dynamicColor;
 
   AppThemeMode get themeMode => _themeMode;
   AppAccentColor get accentColor => _accentColor;
+
+  // New Year decorations: on by default, shown only during the season
+  bool _festiveEnabled = true;
+  bool get festiveEnabled => _festiveEnabled;
+  bool get isFestiveSeason => NewYearSeason.isActive(MoscowTime.now());
+  bool get showFestive => _festiveEnabled && isFestiveSeason;
 
   ThemeProvider() {
     _loadPreferences();
@@ -82,6 +94,7 @@ class ThemeProvider with ChangeNotifier {
           orElse: () => AppAccentColor.dynamicColor,
         );
       }
+      _festiveEnabled = prefs.getBool(_keyFestive) ?? true;
       notifyListeners();
     } catch (e) {
       debugPrint('[ThemeProvider] Failed to load theme settings: $e');
@@ -107,6 +120,17 @@ class ThemeProvider with ChangeNotifier {
       await prefs.setString(_keyAccentColor, color.name);
     } catch (e) {
       debugPrint('[ThemeProvider] Failed to save accent color: $e');
+    }
+  }
+
+  Future<void> setFestiveEnabled(bool enabled) async {
+    _festiveEnabled = enabled;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_keyFestive, enabled);
+    } catch (e) {
+      debugPrint('[ThemeProvider] Failed to save festive setting: $e');
     }
   }
 

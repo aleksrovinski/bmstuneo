@@ -24,7 +24,7 @@
             android:paddingTop="3dp"
             android:paddingEnd="8dp"
             android:paddingBottom="3dp"
-            android:text="МГТУ"
+            android:text="@string/widget_preview_group"
             android:textColor="@color/widget_text_primary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -39,7 +39,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Расписание"
+            android:text="@string/widget_preview_day"
             android:textColor="@color/widget_text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -54,7 +54,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="6dp"
             android:paddingBottom="2dp"
-            android:text="Числ."
+            android:text="@string/widget_preview_parity"
             android:textColor="@color/widget_accent_amber"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -92,7 +92,7 @@
             android:id="@+id/widget_status_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Идёт пара"
+            android:text="@string/widget_status_in_class"
             android:textColor="@color/widget_accent_cyan"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -122,7 +122,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="• Базы данных"
+            android:text="@string/widget_preview_details"
             android:textColor="@color/widget_text_secondary"
             android:textSize="11sp" />
     </LinearLayout>
@@ -136,7 +136,7 @@
         android:layout_marginBottom="5dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Загрузка расписания..."
+        android:text="@string/widget_loading"
         android:textColor="@color/widget_text_secondary"
         android:textSize="11sp" />
 
@@ -161,7 +161,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Пар нет! Можно отдыхать 🎉"
+            android:text="@string/widget_preview_empty"
             android:textColor="@color/widget_text_secondary"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -171,7 +171,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Нажмите для перехода в приложение"
+            android:text="@string/widget_tap_to_open"
             android:textColor="@color/widget_text_muted"
             android:textSize="11sp" />
     </LinearLayout>
@@ -242,7 +242,7 @@
                         android:paddingTop="1dp"
                         android:paddingEnd="4dp"
                         android:paddingBottom="1dp"
-                        android:text="Лек"
+                        android:text="@string/widget_type_lec"
                         android:textColor="@color/widget_accent_amber"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -267,7 +267,7 @@
                     android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Название дисциплины"
+                    android:text="@string/widget_preview_title"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -332,7 +332,7 @@
                         android:paddingTop="1dp"
                         android:paddingEnd="4dp"
                         android:paddingBottom="1dp"
-                        android:text="Сем"
+                        android:text="@string/widget_type_sem"
                         android:textColor="@color/widget_accent_amber"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -357,7 +357,7 @@
                     android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Название дисциплины"
+                    android:text="@string/widget_preview_title"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -422,7 +422,7 @@
                         android:paddingTop="1dp"
                         android:paddingEnd="4dp"
                         android:paddingBottom="1dp"
-                        android:text="Лаб"
+                        android:text="@string/widget_type_lab"
                         android:textColor="@color/widget_accent_amber"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -447,7 +447,7 @@
                     android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Название дисциплины"
+                    android:text="@string/widget_preview_title"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -512,7 +512,7 @@
                         android:paddingTop="1dp"
                         android:paddingEnd="4dp"
                         android:paddingBottom="1dp"
-                        android:text="Сем"
+                        android:text="@string/widget_type_sem"
                         android:textColor="@color/widget_accent_amber"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -537,7 +537,7 @@
                     android:layout_marginTop="1dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Название дисциплины"
+                    android:text="@string/widget_preview_title"
                     android:textColor="@color/widget_text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -552,7 +552,7 @@
             android:gravity="center"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
-            android:text="+ ещё пары в приложении →"
+            android:text="@string/widget_preview_more"
             android:textColor="@color/widget_primary_variant"
             android:textSize="11sp"
             android:textStyle="bold"

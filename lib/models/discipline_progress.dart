@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 enum EventState {
   issued,     // Выдано (для ДЗ, ЛР) / Назначено (для РК, КР)
@@ -15,8 +16,10 @@ enum ManualMark {
   issued('Выдано'),
   notIssued('Не выдано');
 
-  final String title;
-  const ManualMark(this.title);
+  final String _title;
+  const ManualMark(this._title);
+
+  String get title => tr(_title);
 
   /// Manual marks as stored on the device ({markKey: mark name}); unknown or
   /// corrupted entries are skipped.
@@ -215,141 +218,141 @@ class ControlEvent {
   // Short badge text for chips — type-aware (RK CANNOT BE "Выдано"!)
   String get shortBadgeText {
     if (isSubmitted) {
-      if (type == 'СЗ') return 'Посещено';
+      if (type == 'СЗ') return tr('Посещено');
       if (type == 'ЛР') {
-        if (stage == '3' || stage == '13') return 'Защищена';
-        if (stage == '2') return 'Выполнена';
-        return 'Сдана';
+        if (stage == '3' || stage == '13') return tr('Защищена');
+        if (stage == '2') return tr('Выполнена');
+        return tr('Сдана');
       }
-      if (type == 'РК' || type == 'КР') return 'Сдано';
-      if (stage == '3' || stage == '13') return 'Защищено';
-      if (stage == '2') return 'Выполнено';
-      return 'Сдано';
+      if (type == 'РК' || type == 'КР') return tr('Сдано');
+      if (stage == '3' || stage == '13') return tr('Защищено');
+      if (stage == '2') return tr('Выполнено');
+      return tr('Сдано');
     }
     if (isMissed) {
-      if (type == 'РК' || type == 'КР') return 'Не сдан';
-      if (isBelowThreshold) return 'Недобор';
-      return 'Пропущено';
+      if (type == 'РК' || type == 'КР') return tr('Не сдан');
+      if (isBelowThreshold) return tr('Недобор');
+      return tr('Пропущено');
     }
     if (isIssued) {
-      if (type == 'РК') return 'Назначен';
-      if (type == 'КР') return 'Назначена';
-      if (type == 'ЛР') return 'Выдана';
-      if (type == 'М' || type == 'СЗ') return 'Предстоит';
-      return 'Выдано';
+      if (type == 'РК') return tr('Назначен');
+      if (type == 'КР') return tr('Назначена');
+      if (type == 'ЛР') return tr('Выдана');
+      if (type == 'М' || type == 'СЗ') return tr('Предстоит');
+      return tr('Выдано');
     }
     // Not issued / in semester plan
     if (type == 'РК' || type == 'КР' || type == 'М' || type == 'СЗ') {
-      return 'В плане';
+      return tr('В плане');
     }
-    return 'Не выдано';
+    return tr('Не выдано');
   }
 
   // Human readable stage status matching official BMSTU academic processes
   String get statusTitle {
     if (type == 'СЗ') {
-      if (stage == '0') return 'Пропущено';
-      if (stage == '4') return 'Посещено';
-      if (stage == '12') return 'Работа на семинаре';
-      return 'Запланировано';
+      if (stage == '0') return tr('Пропущено');
+      if (stage == '4') return tr('Посещено');
+      if (stage == '12') return tr('Работа на семинаре');
+      return tr('Запланировано');
     }
     if (type == 'РК') {
-      if (isSubmitted) return 'Сдано / Зачтено';
-      if (isMissed) return 'Не сдан / Пропущен';
-      if (isIssued) return 'Назначен (предстоит)';
-      return 'Запланирован';
+      if (isSubmitted) return tr('Сдано / Зачтено');
+      if (isMissed) return tr('Не сдан / Пропущен');
+      if (isIssued) return tr('Назначен (предстоит)');
+      return tr('Запланирован');
     }
     if (type == 'КР') {
-      if (isSubmitted) return 'Сдана / Зачтена';
-      if (isMissed) return 'Не сдана';
-      if (isIssued) return 'Назначена (предстоит)';
-      return 'Запланирована';
+      if (isSubmitted) return tr('Сдана / Зачтена');
+      if (isMissed) return tr('Не сдана');
+      if (isIssued) return tr('Назначена (предстоит)');
+      return tr('Запланирована');
     }
     if (type == 'ЛР') {
-      if (stage == '3' || stage == '13') return 'Защищена';
-      if (stage == '2') return 'Выполнена';
-      if (isIssued) return 'Выдана (в работе)';
-      if (isMissed) return 'Пропущена';
-      return 'Не выдана';
+      if (stage == '3' || stage == '13') return tr('Защищена');
+      if (stage == '2') return tr('Выполнена');
+      if (isIssued) return tr('Выдана (в работе)');
+      if (isMissed) return tr('Пропущена');
+      return tr('Не выдана');
     }
     if (type == 'М') {
       final max = threshold('point_all');
-      final scored = max != null ? '$moduleScore из $max' : '$moduleScore';
-      if (isBelowThreshold) return 'Недобор ($scored б., порог ${threshold('point_3')})';
-      if (isSubmitted) return 'Зачтен ($scored б.)';
-      if (isMissed) return 'Не зачтен';
-      if (isIssued) return 'Предстоит';
-      return 'Запланирован';
+      final scored = max != null ? tr('{0} из {1}', [moduleScore, max]) : '$moduleScore';
+      if (isBelowThreshold) return tr('Недобор ({0} б., порог {1})', [scored, threshold('point_3')]);
+      if (isSubmitted) return tr('Зачтен ({0} б.)', [scored]);
+      if (isMissed) return tr('Не зачтен');
+      if (isIssued) return tr('Предстоит');
+      return tr('Запланирован');
     }
     // ДЗ
-    if (stage == '1') return 'Выдано';
-    if (stage == '2') return 'Выполнено';
-    if (stage == '3' || stage == '13') return 'Защищено';
-    if (isSubmitted) return 'Сдано';
-    if (stage == '0') return 'Пропущено';
-    return 'Не выдано';
+    if (stage == '1') return tr('Выдано');
+    if (stage == '2') return tr('Выполнено');
+    if (stage == '3' || stage == '13') return tr('Защищено');
+    if (isSubmitted) return tr('Сдано');
+    if (stage == '0') return tr('Пропущено');
+    return tr('Не выдано');
   }
 
   // Pass timing label matching official BMSTU LKS
   String? get passStatusTitle {
-    if (passStatus == 'early') return 'раньше срока';
-    if (passStatus == 'in-time') return 'вовремя';
-    if (passStatus == 'late') return 'с опозданием';
+    if (passStatus == 'early') return tr('раньше срока');
+    if (passStatus == 'in-time') return tr('вовремя');
+    if (passStatus == 'late') return tr('с опозданием');
     return null;
   }
 
   // Status explanations for modals and tooltips — type-aware!
   String get statusHeadline {
     if (isSubmitted) {
-      if (type == 'РК') return 'Рубежный контроль сдан и зачтен';
-      if (type == 'КР') return 'Контрольная работа сдана';
-      if (type == 'ЛР') return 'Лабораторная работа защищена';
-      if (type == 'СЗ') return 'Семинар посещен';
-      if (type == 'М') return 'Модуль аттестован';
-      return 'Работа сдана и защищена';
+      if (type == 'РК') return tr('Рубежный контроль сдан и зачтен');
+      if (type == 'КР') return tr('Контрольная работа сдана');
+      if (type == 'ЛР') return tr('Лабораторная работа защищена');
+      if (type == 'СЗ') return tr('Семинар посещен');
+      if (type == 'М') return tr('Модуль аттестован');
+      return tr('Работа сдана и защищена');
     }
     if (isMissed) {
-      if (type == 'РК' || type == 'КР') return 'Контроль не сдан в срок';
-      if (isBelowThreshold) return 'Баллов за модуль меньше порога на «3»';
-      return 'Мероприятие пропущено';
+      if (type == 'РК' || type == 'КР') return tr('Контроль не сдан в срок');
+      if (isBelowThreshold) return tr('Баллов за модуль меньше порога на «3»');
+      return tr('Мероприятие пропущено');
     }
     if (isIssued) {
-      if (type == 'РК') return 'Рубежный контроль назначен на $week неделе';
-      if (type == 'КР') return 'Контрольная работа назначена на $week неделе';
-      if (type == 'ЛР') return 'Лабораторная работа выдана (в работе)';
-      if (type == 'М') return 'Аттестация по модулю на $week неделе';
-      return 'Задание выдано (требуется сдать)';
+      if (type == 'РК') return tr('Рубежный контроль назначен на {0} неделе', [week]);
+      if (type == 'КР') return tr('Контрольная работа назначена на {0} неделе', [week]);
+      if (type == 'ЛР') return tr('Лабораторная работа выдана (в работе)');
+      if (type == 'М') return tr('Аттестация по модулю на {0} неделе', [week]);
+      return tr('Задание выдано (требуется сдать)');
     }
-    if (type == 'РК') return 'Рубежный контроль в плане семестра ($week нед.)';
-    if (type == 'КР') return 'Контрольная работа в плане семестра ($week нед.)';
-    if (type == 'М') return 'Модуль в плане семестра ($week нед.)';
-    return 'Задание ещё не выдавалось';
+    if (type == 'РК') return tr('Рубежный контроль в плане семестра ({0} нед.)', [week]);
+    if (type == 'КР') return tr('Контрольная работа в плане семестра ({0} нед.)', [week]);
+    if (type == 'М') return tr('Модуль в плане семестра ({0} нед.)', [week]);
+    return tr('Задание ещё не выдавалось');
   }
 
   String get statusSubtitle {
     final timing = passStatusTitle != null ? ' ($passStatusTitle)' : '';
     if (isSubmitted) {
       if (type == 'М' && value != null) {
-        return 'Оценка выставлена в ЛКС: $value б.$timing';
+        return tr('Оценка выставлена в ЛКС: {0} б.{1}', [value, timing]);
       }
-      return 'Отметка зафиксирована преподавателем$timing';
+      return tr('Отметка зафиксирована преподавателем{0}', [timing]);
     }
     if (isIssued) {
       if (type == 'РК' || type == 'КР') {
-        return 'Контрольное мероприятие назначено на $week неделю семестра.';
+        return tr('Контрольное мероприятие назначено на {0} неделю семестра.', [week]);
       }
       if (type == 'ЛР') {
-        return 'Лабораторная работа выдана$timing. Выполните и защитите до $week недели.';
+        return tr('Лабораторная работа выдана{0}. Выполните и защитите до {1} недели.', [timing, week]);
       }
-      return 'Преподаватель выдал задание$timing. Срок сдачи: $week неделя.';
+      return tr('Преподаватель выдал задание{0}. Срок сдачи: {1} неделя.', [timing, week]);
     }
     if (isMissed) {
-      return 'Не сдано или пропущено в установленный срок.';
+      return tr('Не сдано или пропущено в установленный срок.');
     }
     if (type == 'РК' || type == 'КР') {
-      return 'Запланировано проведение на $week неделе семестра.';
+      return tr('Запланировано проведение на {0} неделе семестра.', [week]);
     }
-    return 'Запланировано в учебном плане на $week неделе семестра.';
+    return tr('Запланировано в учебном плане на {0} неделе семестра.', [week]);
   }
 
   // Formatted date
@@ -359,18 +362,18 @@ class ControlEvent {
       final dt = DateTime.parse(setDate!.replaceFirst(' ', 'T'));
       final months = [
         '',
-        'янв',
-        'фев',
-        'мар',
-        'апр',
-        'мая',
-        'июн',
-        'июл',
-        'авг',
-        'сен',
-        'окт',
-        'ноя',
-        'дек'
+        tr('янв'),
+        tr('фев'),
+        tr('мар'),
+        tr('апр'),
+        tr('мая'),
+        tr('июн'),
+        tr('июл'),
+        tr('авг'),
+        tr('сен'),
+        tr('окт'),
+        tr('ноя'),
+        tr('дек')
       ];
       final monthStr = dt.month <= 12 ? months[dt.month] : '';
       final minStr = dt.minute.toString().padLeft(2, '0');
@@ -455,7 +458,7 @@ class DisciplineProgress {
     if (points.isEmpty) return null;
     final total = points['point_all']?.toString();
     if (total != null && total.isNotEmpty) {
-      return 'Макс: $total б.';
+      return tr('Макс: {0} б.', [total]);
     }
     return null;
   }
@@ -519,13 +522,13 @@ class DisciplineProgress {
 
   String get gradeDisplay {
     final grade = estimatedGrade;
-    if (grade == 5) return 'Отлично (5)';
-    if (grade == 4) return 'Хорошо (4)';
-    if (grade == 3) return 'Удовл. (3)';
-    if (grade == 2) return 'Неудовл. (2)';
+    if (grade == 5) return tr('Отлично (5)');
+    if (grade == 4) return tr('Хорошо (4)');
+    if (grade == 3) return tr('Удовл. (3)');
+    if (grade == 2) return tr('Неудовл. (2)');
     final scored = scoredModulePoints;
-    if (scored > 0) return 'В процессе ($scored б.)';
-    return 'В процессе';
+    if (scored > 0) return tr('В процессе ({0} б.)', [scored]);
+    return tr('В процессе');
   }
 
   bool get isPassed {

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/l10n.dart';
 
 class AuthStorageException implements Exception {
   final String message;
@@ -36,7 +37,7 @@ class AuthStorage {
       // Don't leave a half-written pair (username without password) behind
       await _deleteSecure();
       await _wipeLegacy();
-      throw AuthStorageException('Не удалось сохранить данные входа в защищённое хранилище', e);
+      throw AuthStorageException(tr('Не удалось сохранить данные входа в защищённое хранилище'), e);
     }
 
     // Clean up any plaintext credentials if they existed in SharedPreferences

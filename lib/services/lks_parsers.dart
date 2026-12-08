@@ -1,5 +1,6 @@
 import 'dart:math' show max;
 
+import '../models/campus.dart';
 import '../models/discipline_progress.dart';
 import '../models/schedule_lesson.dart';
 import '../models/session_result.dart';
@@ -10,6 +11,9 @@ import '../constants/moscow_time.dart';
 abstract final class LksParsers {
   static int _toInt(Object? value) =>
       value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? 0;
+
+  static int? _intOrNull(Object? value) =>
+      value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');
 
   /// Lessons of a group or teacher schedule as LKS returns them.
   static List<ScheduleLesson> schedule(List<dynamic> rawList, {String? groupUuid}) {
@@ -24,6 +28,11 @@ abstract final class LksParsers {
         final aMap = a as Map<String, dynamic>;
         final name = aMap['name']?.toString() ?? '—';
         String? bld = aMap['building']?.toString();
+        final onMap = CampusBuilding.fromLks(
+          rootUuid: aMap['root_uuid']?.toString(),
+          block: _intOrNull(aMap['building_id_block']),
+          building: _intOrNull(aMap['building_id_building']),
+        );
 
         if (bld == null || bld == 'None' || bld.isEmpty) {
           if (name.endsWith('л')) {
@@ -41,9 +50,17 @@ abstract final class LksParsers {
           }
         } else {
           bld = bld.replaceAll(RegExp(r'^[A-Z0-9]+\s*'), ''); // strip 'E1 ', 'A1 '
+          // LKS calls these by their block; the site names them as on the map
+          bld = const {'a2': 'Технологический корпус', 'a3': 'Инженерный бизнес', 'b4': 'Конгресс-холл'}[onMap?.code] ?? bld;
         }
 
-        return ScheduleAudience(name: name, building: bld, uuid: aMap['uuid']?.toString());
+        return ScheduleAudience(
+          name: name,
+          building: bld,
+          uuid: aMap['uuid']?.toString(),
+          campusUuid: onMap?.campus.rootUuid,
+          mapCode: onMap?.code,
+        );
       }).toList();
 
       // Teachers

@@ -10,6 +10,11 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ru</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ru</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>BMSTU neo</string>
 	<key>CFBundleExecutable</key>

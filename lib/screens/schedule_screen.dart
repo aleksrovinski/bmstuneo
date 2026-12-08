@@ -10,18 +10,19 @@ import '../widgets/add_custom_lesson_sheet.dart';
 import '../widgets/offline_status_banner.dart';
 import 'teacher_schedule_screen.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
 
-  static const List<String> daysShort = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
-  static const List<String> daysFull = [
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница',
-    'Суббота',
+  static List<String> get daysShort => [tr('ПН'), tr('ВТ'), tr('СР'), tr('ЧТ'), tr('ПТ'), tr('СБ')];
+  static List<String> get daysFull => [
+    tr('Понедельник'),
+    tr('Вторник'),
+    tr('Среда'),
+    tr('Четверг'),
+    tr('Пятница'),
+    tr('Суббота'),
   ];
 
   @override
@@ -76,7 +77,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Занятие "${newLesson.disciplineTitle}" добавлено!'),
+            content: Text(tr('Занятие "{0}" добавлено!', [newLesson.disciplineTitle])),
             backgroundColor: Theme.of(context).colorScheme.primary,
           ),
         );
@@ -92,7 +93,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('«${edited.disciplineTitle}» сохранена')));
+      ..showSnackBar(SnackBar(content: Text(tr('«{0}» сохранена', [edited.disciplineTitle]))));
   }
 
   Future<void> _resetLesson(ScheduleProvider sched, ScheduleLesson lesson) async {
@@ -100,7 +101,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Пара снова как в ЛКС')));
+      ..showSnackBar(SnackBar(content: Text(tr('Пара снова как в ЛКС'))));
   }
 
   /// Hides an LKS pair right away; the snackbar offers to undo it.
@@ -110,8 +111,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('«${lesson.disciplineTitle}» скрыта. Вернуть можно внизу дня или в настройках'),
-        action: SnackBarAction(label: 'Отменить', onPressed: () => sched.unhideLesson(lesson)),
+        content: Text(tr('«{0}» скрыта. Вернуть можно внизу дня или в настройках', [lesson.disciplineTitle])),
+        action: SnackBarAction(label: tr('Отменить'), onPressed: () => sched.unhideLesson(lesson)),
       ),
     );
   }
@@ -121,20 +122,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Удалить занятие?'),
+        title: Text(tr('Удалить занятие?')),
         content: Text(
-            'Вы действительно хотите удалить занятие "${lesson.disciplineTitle}"?'),
+            tr('Вы действительно хотите удалить занятие "{0}"?', [lesson.disciplineTitle])),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Отмена'),
+            child: Text(tr('Отмена')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Удалить'),
+            child: Text(tr('Удалить')),
           ),
         ],
       ),
@@ -144,7 +145,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       await context.read<ScheduleProvider>().deleteCustomLesson(lesson.id!);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Занятие удалено')),
+          SnackBar(content: Text(tr('Занятие удалено'))),
         );
       }
     }
@@ -224,8 +225,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 ),
                 Text(
                   week == null
-                      ? 'Расписание'
-                      : '${week.weekNumber} неделя · ${isCurrentNumerator ? 'числитель' : 'знаменатель'}',
+                      ? tr('Расписание')
+                      : tr('{0} неделя · {1}', [week.weekNumber, isCurrentNumerator ? tr('числитель') : tr('знаменатель')]),
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: scheme.onSurfaceVariant),
                 ),
               ],
@@ -235,7 +236,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.person_search_rounded),
-            tooltip: 'Расписание преподавателя',
+            tooltip: tr('Расписание преподавателя'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const TeacherScheduleScreen()),
             ),
@@ -248,7 +249,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ? null
           : FloatingActionButton(
               onPressed: () => _openAddCustomLesson(context),
-              tooltip: 'Добавить своё занятие',
+              tooltip: tr('Добавить своё занятие'),
               child: const Icon(Icons.add_rounded),
             ),
       body: Column(
@@ -265,15 +266,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Просмотр группы ${browse.currentGroupTitle}. Главная, виджет и уведомления — '
-                    'по основной группе ${auth.currentGroupTitle}.',
+                    tr('Просмотр группы {0}. Главная, виджет и уведомления — по основной группе {1}.', [browse.currentGroupTitle, auth.currentGroupTitle]),
                     style: TextStyle(fontSize: 12.5, color: scheme.onSecondaryContainer),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(onPressed: _makeBrowsedPrimary, child: const Text('Сделать основной')),
-                      TextButton(onPressed: _stopBrowsing, child: Text('К ${auth.currentGroupTitle}')),
+                      TextButton(onPressed: _makeBrowsedPrimary, child: Text(tr('Сделать основной'))),
+                      TextButton(onPressed: _stopBrowsing, child: Text(tr('К {0}', [auth.currentGroupTitle]))),
                     ],
                   ),
                 ],
@@ -297,11 +297,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   visualDensity: VisualDensity.compact,
                   textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
-                segments: const [
-                  ButtonSegment(value: 'current', label: Text('Текущая', maxLines: 1, softWrap: false)),
-                  ButtonSegment(value: 'numerator', label: Text('Числ.')),
-                  ButtonSegment(value: 'denominator', label: Text('Знам.')),
-                  ButtonSegment(value: 'all', label: Text('Все')),
+                segments: [
+                  ButtonSegment(value: 'current', label: Text(tr('Текущая'), maxLines: 1, softWrap: false)),
+                  ButtonSegment(value: 'numerator', label: Text(tr('Числ.'))),
+                  ButtonSegment(value: 'denominator', label: Text(tr('Знам.'))),
+                  ButtonSegment(value: 'all', label: Text(tr('Все'))),
                 ],
                 selected: {sched.selectedWeekFilter},
                 onSelectionChanged: (selection) => sched.setSelectedWeekFilter(selection.first),
@@ -331,7 +331,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   child: Semantics(
                     button: true,
                     selected: isSelected,
-                    label: '${ScheduleScreen.daysFull[index]}, ${date.day}${isToday ? ', сегодня' : ''}',
+                    label: '${ScheduleScreen.daysFull[index]}, ${date.day}${isToday ? tr(', сегодня') : ''}',
                     excludeSemantics: true,
                     child: GestureDetector(
                       onTap: () => _selectDay(sched, index),
@@ -390,8 +390,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   onPressed: () => setState(() => _showHidden = !_showHidden),
                                   icon: Icon(_showHidden ? Icons.expand_less_rounded : Icons.visibility_off_outlined, size: 18),
                                   label: Text(_showHidden
-                                      ? 'Свернуть скрытые пары'
-                                      : 'Скрытые пары (${hiddenLessons.length})'),
+                                      ? tr('Свернуть скрытые пары')
+                                      : tr('Скрытые пары ({0})', [hiddenLessons.length])),
                                 ),
                               ),
                             );
@@ -420,15 +420,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                         Icon(Icons.event_available_rounded, size: 48, color: scheme.onSurfaceVariant.withValues(alpha: 0.4)),
                                         const SizedBox(height: 12),
                                         Text(
-                                          'Пар нет',
+                                          tr('Пар нет'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           sched.effectiveSubgroup != null
-                                              ? 'Проверьте фильтр недели или подгруппы, либо добавьте своё занятие кнопкой +'
-                                              : 'Проверьте фильтр недели или добавьте своё занятие кнопкой +',
+                                              ? tr('Проверьте фильтр недели или подгруппы, либо добавьте своё занятие кнопкой +')
+                                              : tr('Проверьте фильтр недели или добавьте своё занятие кнопкой +'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
                                         ),
@@ -505,8 +505,8 @@ class _SubgroupBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Row(
           children: [
-            chip('Все', null),
-            for (var i = 1; i <= subgroupCount; i++) ...[const SizedBox(width: 8), chip('Подгруппа $i', i)],
+            chip(tr('Все'), null),
+            for (var i = 1; i <= subgroupCount; i++) ...[const SizedBox(width: 8), chip(tr('Подгруппа {0}', [i]), i)],
           ],
         ),
       ),

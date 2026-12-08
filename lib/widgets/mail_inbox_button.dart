@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/mail_provider.dart';
 import '../screens/mail_screen.dart';
+import '../l10n/l10n.dart';
 
 /// Mail icon with the unread count of the inbox; opens the mail screen.
 class MailInboxButton extends StatefulWidget {
@@ -28,7 +29,7 @@ class _MailInboxButtonState extends State<MailInboxButton> {
     if (mail == null) return const SizedBox.shrink();
     final unseen = mail.status == MailStatus.ready ? mail.inboxUnseen : 0;
     return IconButton(
-      tooltip: unseen > 0 ? 'Почта: $unseen непрочитанных' : 'Почта',
+      tooltip: unseen > 0 ? tr('Почта: {0} непрочитанных', [unseen]) : tr('Почта'),
       onPressed: () => MailScreen.open(context),
       icon: Badge(
         isLabelVisible: unseen > 0,

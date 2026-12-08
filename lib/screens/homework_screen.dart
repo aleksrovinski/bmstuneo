@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/homework_provider.dart';
 import '../widgets/homework_sheet.dart';
+import '../l10n/l10n.dart';
 
 /// All homework notes: what's left, soonest first, and the recently done ones.
 class HomeworkScreen extends StatelessWidget {
@@ -18,10 +19,10 @@ class HomeworkScreen extends StatelessWidget {
     final done = homework.done;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Домашние задания')),
+      appBar: AppBar(title: Text(tr('Домашние задания'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => HomeworkSheet.show(context),
-        tooltip: 'Добавить задание',
+        tooltip: tr('Добавить задание'),
         child: const Icon(Icons.add_rounded),
       ),
       body: pending.isEmpty && done.isEmpty
@@ -33,11 +34,10 @@ class HomeworkScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.task_alt_rounded, size: 48, color: scheme.onSurfaceVariant.withValues(alpha: 0.4)),
                     const SizedBox(height: 12),
-                    const Text('Заданий нет', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text(tr('Заданий нет'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text(
-                      'Запишите, что задали: на следующую пару или к сроку. '
-                      'Добавить можно кнопкой + или из карточки пары в расписании.',
+                      tr('Запишите, что задали: на следующую пару или к сроку. Добавить можно кнопкой + или из карточки пары в расписании.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
                     ),
@@ -51,7 +51,7 @@ class HomeworkScreen extends StatelessWidget {
                 for (final note in pending) HomeworkTile(note: note),
                 if (done.isNotEmpty)
                   ExpansionTile(
-                    title: Text('Выполненные (${done.length})'),
+                    title: Text(tr('Выполненные ({0})', [done.length])),
                     children: [for (final note in done) HomeworkTile(note: note)],
                   ),
               ],

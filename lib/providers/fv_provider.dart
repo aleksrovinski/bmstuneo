@@ -4,6 +4,7 @@ import '../models/physical_culture.dart';
 import '../models/sync_status.dart';
 import '../services/bmstu_api_service.dart';
 import '../services/cache_store.dart';
+import '../l10n/l10n.dart';
 
 class FvProvider with ChangeNotifier {
   static const _cacheFvPrefix = 'cached_fv_v1_';
@@ -29,7 +30,7 @@ class FvProvider with ChangeNotifier {
   double get pointsProgress => _data?.pointsProgress ?? 0.0;
   double get attendsProgress => _data?.attendsProgress ?? 0.0;
   List<FvRecord> get currentRecords => _data?.groups ?? [];
-  String get medGroup => _data?.medGroup ?? 'Не указана';
+  String get medGroup => _data?.medGroup ?? tr('Не указана');
   String get medDate => _data?.medDate ?? '—';
   HealthPassportInfo get healthPassport =>
       _data?.healthPassportInfo() ?? const HealthPassportInfo.unknown();
@@ -91,7 +92,7 @@ class FvProvider with ChangeNotifier {
           lastUpdated: cachedTime ?? DateTime.now(),
           isLive: false,
           itemCount: cached.groups.length,
-          message: 'Офлайн-режим (сохранённая копия)',
+          message: tr('Офлайн-режим (сохранённая копия)'),
         );
         notifyListeners();
       }
@@ -133,8 +134,8 @@ class FvProvider with ChangeNotifier {
         isLive: false,
         itemCount: _data?.groups.length ?? 0,
         message: _data != null
-            ? 'Офлайн-режим (сохранённая копия)'
-            : 'Ошибка обновления: $e',
+            ? tr('Офлайн-режим (сохранённая копия)')
+            : tr('Ошибка обновления: {0}', [e]),
       );
       _errorMessage = _data != null ? null : e.toString().replaceAll('Exception: ', '');
       _isLoading = false;

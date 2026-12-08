@@ -17,6 +17,7 @@ import '../models/nearest_pe_lesson.dart';
 import '../models/physical_culture.dart';
 import '../services/widget_sync_service.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenSchedule;
@@ -88,14 +89,14 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${auth.isGuest ? 'Гостевой режим' : (user?.groupTitle ?? 'Студент')}'
-              '${sched.effectiveSubgroup != null ? ' · ${sched.effectiveSubgroup} подгр.' : ''}',
+              '${auth.isGuest ? tr('Гостевой режим') : (user?.groupTitle ?? tr('Студент'))}'
+              '${sched.effectiveSubgroup != null ? ' · ${tr('{0} подгр.', [sched.effectiveSubgroup])}' : ''}',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              auth.isGuest ? 'МГТУ им. Н.Э. Баумана' : '${user?.lastName} ${user?.firstName}',
+              auth.isGuest ? tr('МГТУ им. Н.Э. Баумана') : '${user?.lastName} ${user?.firstName}',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface),
             ),
           ],
@@ -129,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '$currentWeekNum нед • ${currentWeek?.isNumerator == true ? "Числ" : "Знам"}',
+                  tr('{0} нед • {1}', [currentWeekNum, currentWeek?.isNumerator == true ? tr('Числ') : tr('Знам')]),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -183,13 +184,13 @@ class _HomeScreenState extends State<HomeScreen> {
               // first launch doesn't look like they are gone
               if (homeworkProv.isLoaded) ...[
                 _buildSectionHeader(
-                  homework.isEmpty ? 'Домашние задания' : 'Домашние задания · ${homework.length}',
-                  action: homework.isEmpty ? 'Добавить' : 'Все',
+                  homework.isEmpty ? tr('Домашние задания') : tr('Домашние задания · {0}', [homework.length]),
+                  action: homework.isEmpty ? tr('Добавить') : tr('Все'),
                   onAction: homework.isEmpty ? () => HomeworkSheet.show(context) : () => HomeworkScreen.open(context),
                 ),
                 if (homework.isEmpty)
                   _buildEmptyNotice(
-                    'Запишите ДЗ на следующую пару или к сроку — кнопка «Добавить» или + в карточке пары',
+                    tr('Запишите ДЗ на следующую пару или к сроку — кнопка «Добавить» или + в карточке пары'),
                   )
                 else
                   Padding(
@@ -205,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ListTile(
                               dense: true,
                               title: Text(
-                                'Ещё ${homework.length - 3}',
+                                tr('Ещё {0}', [homework.length - 3]),
                                 style: TextStyle(color: theme.colorScheme.primary),
                               ),
                               trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary),
@@ -219,20 +220,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Upcoming deadlines
               _buildSectionHeader(
-                'Ближайшие дедлайны',
-                action: auth.isFullAuth ? 'Успеваемость' : null,
+                tr('Ближайшие дедлайны'),
+                action: auth.isFullAuth ? tr('Успеваемость') : null,
                 onAction: widget.onOpenGrades,
               ),
 
               if (auth.isGuest)
-                _buildGuestFeatureNotice('Дедлайны и баллы доступны после авторизации в ЛКС')
+                _buildGuestFeatureNotice(tr('Дедлайны и баллы доступны после авторизации в ЛКС'))
               else if (prog.isLoading)
                 const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               else if (nearestDeadlines.isEmpty)
-                _buildEmptyNotice('Нет горящих дедлайнов на ближайшие недели! 🎉')
+                _buildEmptyNotice(tr('Нет горящих дедлайнов на ближайшие недели! 🎉'))
               else
                 ...nearestDeadlines.map(
                   (c) => DeadlineCard(event: c, status: prog.getStatusForEvent(c, currentWeekNum)),
@@ -240,14 +241,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Schedule preview: today, or tomorrow once today is over
               _buildSectionHeader(
-                showTomorrow ? 'Завтра, ${sched.tomorrowDayTitle.toLowerCase()}' : 'Сегодня',
-                action: 'Всё расписание',
+                showTomorrow ? tr('Завтра, {0}', [sched.tomorrowDayTitle.toLowerCase()]) : tr('Сегодня'),
+                action: tr('Всё расписание'),
                 onAction: widget.onOpenSchedule,
               ),
 
               if (showTomorrow) ...[
                 if (sched.lessonsForTomorrow.isEmpty)
-                  _buildEmptyNotice('Пар нет — можно отдохнуть ✨')
+                  _buildEmptyNotice(tr('Пар нет — можно отдохнуть ✨'))
                 else
                   ...sched.lessonsForTomorrow.map((l) => PairCard(lesson: l, date: sched.tomorrowDate)),
               ] else ...[
@@ -356,8 +357,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         isCreditReady
-                            ? 'Физкультура · зачёт готов'
-                            : 'Физкультура · ${fv.studyPoints}/60 б., ${fv.studyAttends}/25 пос.',
+                            ? tr('Физкультура · зачёт готов')
+                            : tr('Физкультура · {0}/60 б., {1}/25 пос.', [fv.studyPoints, fv.studyAttends]),
                         style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -365,8 +366,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 2),
                       Text(
                         nearestPe != null
-                            ? '${isNow ? 'Сейчас' : '${nearestPe.dayTitle}, ${nearestPe.time}'} · ${nearestPe.place}'
-                            : 'Ближайших занятий не найдено',
+                            ? '${isNow ? tr('Сейчас') : '${nearestPe.dayTitle}, ${nearestPe.time}'} · ${nearestPe.place}'
+                            : tr('Ближайших занятий не найдено'),
                         style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

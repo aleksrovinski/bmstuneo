@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/schedule_lesson.dart';
+import '../../l10n/l10n.dart';
 
 /// One pair in a teacher's day: time, type, discipline, rooms and groups.
 class TeacherLessonCard extends StatelessWidget {
@@ -75,7 +76,7 @@ class TeacherLessonCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    lesson.time > 0 ? '${lesson.time} пара' : 'Занятие',
+                    lesson.time > 0 ? tr('{0} пара', [lesson.time]) : tr('Занятие'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -181,7 +182,7 @@ class TeacherLessonCard extends StatelessWidget {
             if (!lesson.isEveryWeek) ...[
               const SizedBox(height: 8),
               Text(
-                'Периодичность: ${lesson.weekTitle}',
+                tr('Периодичность: {0}', [lesson.weekTitle]),
                 style: TextStyle(
                   fontSize: 11,
                   color: theme.colorScheme.onSurfaceVariant,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/discipline_progress.dart';
 import '../providers/progress_provider.dart';
+import '../l10n/l10n.dart';
 
 class DeadlineCard extends StatelessWidget {
   final ControlEvent event;
@@ -29,23 +30,23 @@ class DeadlineCard extends StatelessWidget {
     final isRk = event.type == 'РК' || event.type == 'КР';
     if (event.isSubmitted) {
       if (event.value != null && event.value.toString().isNotEmpty) {
-        return 'Сдано: ${event.value} б.';
+        return tr('Сдано: {0} б.', [event.value]);
       }
-      return 'Сдано';
+      return tr('Сдано');
     }
     if (event.isIssued) {
       if (status == DeadlineStatus.thisWeek) {
-        return isRk ? 'РК на этой неделе!' : 'Выдано (дедлайн!)';
+        return isRk ? tr('РК на этой неделе!') : tr('Выдано (дедлайн!)');
       }
-      return isRk ? 'Назначен' : 'Выдано';
+      return isRk ? tr('Назначен') : tr('Выдано');
     }
     if (event.isMissed || status == DeadlineStatus.overdue) {
-      return isRk ? 'Не сдан' : 'Просрочено';
+      return isRk ? tr('Не сдан') : tr('Просрочено');
     }
     if (status == DeadlineStatus.thisWeek) {
-      return 'На этой неделе!';
+      return tr('На этой неделе!');
     }
-    return isRk ? 'В плане' : 'Не выдано';
+    return isRk ? tr('В плане') : tr('Не выдано');
   }
 
   IconData _getStatusIcon() {
@@ -97,7 +98,7 @@ class DeadlineCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${event.week} нед',
+                  tr('{0} нед', [event.week]),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w600,

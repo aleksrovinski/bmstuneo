@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 enum StudentStatusKind { studying, academicLeave, expelled, graduated, other }
 
 class StudentAgreement {
@@ -200,9 +201,9 @@ class UserProfile {
   }
 
   String get studyTypeTitle {
-    if (studyType == null || studyType!.isEmpty) return 'Бюджетная основа';
-    if (studyType!.contains('paid')) return 'Платная основа';
-    if (studyType!.contains('budget') || studyType!.contains('free')) return 'Бюджетная основа';
+    if (studyType == null || studyType!.isEmpty) return tr('Бюджетная основа');
+    if (studyType!.contains('paid')) return tr('Платная основа');
+    if (studyType!.contains('budget') || studyType!.contains('free')) return tr('Бюджетная основа');
     return studyType!;
   }
 

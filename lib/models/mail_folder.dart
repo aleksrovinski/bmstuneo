@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 /// What a mailbox is for; standard mailboxes get Russian titles and their own icons.
 enum MailFolderRole { inbox, sent, drafts, trash, junk, other }
 
@@ -43,15 +44,15 @@ class MailFolder {
   String get title {
     switch (role) {
       case MailFolderRole.inbox:
-        return 'Входящие';
+        return tr('Входящие');
       case MailFolderRole.sent:
-        return 'Отправленные';
+        return tr('Отправленные');
       case MailFolderRole.drafts:
-        return 'Черновики';
+        return tr('Черновики');
       case MailFolderRole.trash:
-        return 'Корзина';
+        return tr('Корзина');
       case MailFolderRole.junk:
-        return 'Спам';
+        return tr('Спам');
       case MailFolderRole.other:
         return name.replaceAll('/', ' / ');
     }

@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../models/homework_note.dart';
 import '../models/schedule_lesson.dart';
 import '../providers/homework_provider.dart';
+import '../screens/campus_map_screen.dart';
 import 'homework_sheet.dart';
 import 'teacher_details_sheet.dart';
+import '../l10n/l10n.dart';
 
 class PairCard extends StatelessWidget {
   final ScheduleLesson lesson;
@@ -68,10 +70,10 @@ class PairCard extends StatelessWidget {
 
   /// The "⋮" menu: (label, icon, action, destructive).
   List<(String, IconData, VoidCallback, bool)> get _menuActions => [
-        if (onEdit != null) ('Изменить', Icons.edit_outlined, onEdit!, false),
-        if (lesson.isEdited && onReset != null) ('Вернуть как в ЛКС', Icons.restore_rounded, onReset!, false),
-        if (!lesson.isCustom && onHide != null) ('Скрыть пару', Icons.visibility_off_outlined, onHide!, false),
-        if (lesson.isCustom && onDelete != null) ('Удалить', Icons.delete_outline_rounded, onDelete!, true),
+        if (onEdit != null) (tr('Изменить'), Icons.edit_outlined, onEdit!, false),
+        if (lesson.isEdited && onReset != null) (tr('Вернуть как в ЛКС'), Icons.restore_rounded, onReset!, false),
+        if (!lesson.isCustom && onHide != null) (tr('Скрыть пару'), Icons.visibility_off_outlined, onHide!, false),
+        if (lesson.isCustom && onDelete != null) (tr('Удалить'), Icons.delete_outline_rounded, onDelete!, true),
       ];
 
   @override
@@ -80,7 +82,9 @@ class PairCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final typeColor = _getTypeColor(lesson.actType);
     final hasTeachers = lesson.teachers.isNotEmpty;
-    final meta = [lesson.audiencesFormatted, if (!lesson.isEveryWeek) lesson.weekTitle].join(' · ');
+    final weekSuffix = lesson.isEveryWeek ? '' : ' · ${lesson.weekTitle}';
+    // An audience LKS placed on a campus map: tapping it opens the map
+    final mapped = lesson.audiences.where((a) => a.mapBuilding != null).firstOrNull;
 
     HomeworkProvider? homework;
     try {
@@ -112,7 +116,7 @@ class PairCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    lesson.time > 0 ? '${lesson.time} пара' : 'Своя',
+                    lesson.time > 0 ? tr('{0} пара', [lesson.time]) : tr('Своя'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -155,7 +159,33 @@ class PairCard extends StatelessWidget {
                             text: ' · ${lesson.subgroupLabel}',
                             style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700),
                           ),
-                        TextSpan(text: ' · $meta'),
+                        const TextSpan(text: ' · '),
+                        if (mapped == null)
+                          TextSpan(text: lesson.audiencesFormatted)
+                        else
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: () => CampusMapScreen.openFor(context, mapped),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.place_outlined, size: 14, color: scheme.primary),
+                                  const SizedBox(width: 1),
+                                  Flexible(
+                                    child: Text(
+                                      lesson.audiencesFormatted,
+                                      style: TextStyle(fontSize: 12.5, color: scheme.primary, fontWeight: FontWeight.w600),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (weekSuffix.isNotEmpty) TextSpan(text: weekSuffix),
                       ],
                     ),
                     style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
@@ -191,13 +221,13 @@ class PairCard extends StatelessWidget {
                         children: [
                           Icon(Icons.edit_note_rounded, size: 14, color: scheme.tertiary),
                           const SizedBox(width: 4),
-                          Text('Изменено вами', style: TextStyle(fontSize: 11.5, color: scheme.tertiary, fontWeight: FontWeight.w600)),
+                          Text(tr('Изменено вами'), style: TextStyle(fontSize: 11.5, color: scheme.tertiary, fontWeight: FontWeight.w600)),
                         ],
                       ),
                     ),
                   if (lesson.isStream && lesson.streamName != null)
                     Text(
-                      'Поток: ${lesson.streamName}',
+                      tr('Поток: {0}', [lesson.streamName]),
                       style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -219,7 +249,7 @@ class PairCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'ДЗ: ${note.text}',
+                                tr('ДЗ: {0}', [note.text]),
                                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: scheme.onTertiaryContainer),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -237,20 +267,20 @@ class PairCard extends StatelessWidget {
                 if (homework != null)
                   IconButton(
                     onPressed: () => HomeworkSheet.show(context, disciplineTitle: lesson.disciplineTitle),
-                    tooltip: 'Записать домашнее задание',
+                    tooltip: tr('Записать домашнее задание'),
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.add_task_rounded, size: 20, color: scheme.onSurfaceVariant),
                   ),
                 if (onRestore != null)
                   IconButton(
                     onPressed: onRestore,
-                    tooltip: 'Вернуть пару',
+                    tooltip: tr('Вернуть пару'),
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.visibility_outlined, size: 20, color: scheme.primary),
                   )
                 else if (_menuActions.isNotEmpty)
                   PopupMenuButton<VoidCallback>(
-                    tooltip: 'Действия с парой',
+                    tooltip: tr('Действия с парой'),
                     icon: Icon(Icons.more_vert_rounded, size: 20, color: scheme.onSurfaceVariant),
                     style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
                     onSelected: (action) => action(),

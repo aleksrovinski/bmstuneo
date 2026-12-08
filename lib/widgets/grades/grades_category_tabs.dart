@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../providers/progress_provider.dart';
+import '../../l10n/l10n.dart';
 
 class GradesCategoryTabs extends StatelessWidget {
   final ProgressCategory activeCategory;
@@ -31,22 +32,22 @@ class GradesCategoryTabs extends StatelessWidget {
           children: [
             _buildTab(
               context,
-              title: 'Текущий прогресс',
-              subtitle: 'ДЗ, РК, КР, М ($totalControlsCount)',
+              title: tr('Текущий прогресс'),
+              subtitle: tr('ДЗ, РК, КР, М ({0})', [totalControlsCount]),
               category: ProgressCategory.controls,
             ),
             const SizedBox(width: 8),
             _buildTab(
               context,
-              title: 'Лабораторные',
-              subtitle: 'ЛР ($totalLabsCount)',
+              title: tr('Лабораторные'),
+              subtitle: tr('ЛР ({0})', [totalLabsCount]),
               category: ProgressCategory.laboratory,
             ),
             const SizedBox(width: 8),
             _buildTab(
               context,
-              title: 'Семинары',
-              subtitle: 'СЗ ($totalSeminarsCount)',
+              title: tr('Семинары'),
+              subtitle: tr('СЗ ({0})', [totalSeminarsCount]),
               category: ProgressCategory.seminars,
             ),
           ],

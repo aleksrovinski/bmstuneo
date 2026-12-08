@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/schedule_lesson.dart';
 import '../screens/teacher_schedule_screen.dart';
+import '../l10n/l10n.dart';
 
 class TeacherDetailsSheet extends StatelessWidget {
   final List<ScheduleTeacher> teachers;
@@ -41,7 +42,7 @@ class TeacherDetailsSheet extends StatelessWidget {
       final f = t.firstName.isNotEmpty ? t.firstName[0].toUpperCase() : '';
       return '${t.lastName[0].toUpperCase()}$f';
     }
-    return 'ПР';
+    return tr('ПР');
   }
 
   @override
@@ -102,15 +103,15 @@ class TeacherDetailsSheet extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       teachers.length > 1
-                          ? 'Преподаватели'
-                          : 'Преподаватель',
+                          ? tr('Преподаватели')
+                          : tr('Преподаватель'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const Spacer(),
                     IconButton(
-                      tooltip: 'Закрыть',
+                      tooltip: tr('Закрыть'),
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -172,7 +173,7 @@ class TeacherDetailsSheet extends StatelessWidget {
                                     Text(
                                       teacher.formattedName != teacher.fullName
                                           ? teacher.formattedName
-                                          : 'Преподаватель МГТУ им. Баумана',
+                                          : tr('Преподаватель МГТУ им. Баумана'),
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: theme.colorScheme.onSurfaceVariant,
@@ -228,7 +229,7 @@ class TeacherDetailsSheet extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        'Аудитория: $audiences',
+                                        tr('Аудитория: {0}', [audiences]),
                                         style: TextStyle(
                                           fontSize: 13,
                                           color: theme.colorScheme.onSurfaceVariant,
@@ -259,7 +260,7 @@ class TeacherDetailsSheet extends StatelessWidget {
                                 );
                               },
                               icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                              label: const Text('Расписание преподавателя'),
+                              label: Text(tr('Расписание преподавателя')),
                               style: FilledButton.styleFrom(
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),

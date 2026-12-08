@@ -22,6 +22,7 @@ import 'secure_cookie_storage.dart';
 import 'widget_sync_service.dart';
 import 'cache_store.dart';
 import 'release_logging.dart';
+import '../l10n/l10n.dart';
 
 /// Entry point the OS calls in the background (Android WorkManager, iOS Background
 /// App Refresh). A silent push will call [BackgroundSync.run] the same way.
@@ -31,6 +32,8 @@ void backgroundSyncDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     WidgetsFlutterBinding.ensureInitialized();
     DartPluginRegistrant.ensureInitialized();
+    // Notifications come out in the language picked in the app
+    await L10n.load();
     try {
       await BackgroundSync.run();
       return true;

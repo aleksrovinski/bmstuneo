@@ -8,6 +8,7 @@ import '../services/auth_storage.dart';
 import '../services/background_sync.dart';
 import '../services/mail_credentials_storage.dart';
 import '../services/mail_service.dart';
+import '../l10n/l10n.dart';
 
 enum MailStatus {
   /// No mail login yet (or it was rejected): the login form is shown
@@ -118,7 +119,7 @@ class MailProvider with ChangeNotifier {
     final pass = lks['password'];
     if (user == null || user.isEmpty || pass == null || pass.isEmpty) {
       _lksLogin = null;
-      _loginError = 'Пароль ЛКС не сохранён на этом устройстве — введите данные почты';
+      _loginError = tr('Пароль ЛКС не сохранён на этом устройстве — введите данные почты');
       notifyListeners();
       return false;
     }
@@ -143,7 +144,7 @@ class MailProvider with ChangeNotifier {
       if (fromSaved) {
         // The password was changed on the server: ask for the new one
         await storage.forgetPassword();
-        _loginError = 'Пароль от почты не подошёл — возможно, его сменили. Войдите заново';
+        _loginError = tr('Пароль от почты не подошёл — возможно, его сменили. Войдите заново');
       } else {
         _loginError = e.message;
       }

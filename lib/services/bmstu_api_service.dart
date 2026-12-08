@@ -15,6 +15,7 @@ import 'cache_store.dart';
 import 'lks_errors.dart';
 import 'lks_parsers.dart';
 import '../models/teacher_search_item.dart';
+import '../l10n/l10n.dart';
 
 export 'lks_errors.dart';
 export '../models/teacher_search_item.dart';
@@ -200,7 +201,7 @@ class BmstuApiService {
         // LKS didn't send us to SSO: the saved session is still valid
         final current = await _profileIfSignedIn();
         if (current != null) return current;
-        throw Exception('Не удалось подключиться к серверу авторизации МГТУ');
+        throw Exception(tr('Не удалось подключиться к серверу авторизации МГТУ'));
       }
 
       // 2. Fetch Keycloak HTML Form
@@ -214,7 +215,7 @@ class BmstuApiService {
         if (current != null) return current;
       }
       if (actionUrl == null) {
-        throw Exception('Страница входа МГТУ изменилась, вход через приложение временно недоступен');
+        throw Exception(tr('Страница входа МГТУ изменилась, вход через приложение временно недоступен'));
       }
 
       // 3. Post Credentials to Keycloak
@@ -248,22 +249,21 @@ class BmstuApiService {
             bodyStr.contains('alert-error') ||
             bodyStr.contains('Invalid username or password') ||
             bodyStr.contains('Неверное имя пользователя или пароль')) {
-          throw Exception('Неверный логин или пароль студента');
+          throw Exception(tr('Неверный логин или пароль студента'));
         }
         // Keycloak answered with another page of its own (password change, OTP, terms...)
         // instead of redirecting back to LKS: the session was not created
         if (bodyStr.contains('login-actions') ||
             bodyStr.contains('kc-form') ||
             (callbackUrl?.contains('login-actions') ?? false)) {
-          throw Exception('Сервер авторизации МГТУ запросил дополнительное действие '
-              '(например, смену пароля). Войдите один раз на lks.bmstu.ru в браузере');
+          throw Exception(tr('Сервер авторизации МГТУ запросил дополнительное действие (например, смену пароля). Войдите один раз на lks.bmstu.ru в браузере'));
         }
       }
 
       // 4. Verify Profile
       final profile = await fetchUserProfile();
       if (profile == null) {
-        throw Exception('Неверный логин или пароль, либо ошибка сессии');
+        throw Exception(tr('Неверный логин или пароль, либо ошибка сессии'));
       }
 
       _isAuthenticated = true;
@@ -272,7 +272,7 @@ class BmstuApiService {
       _isAuthenticated = false;
       final code = e.response?.statusCode;
       if (code == 401 || code == 403) {
-        throw Exception('Неверный логин или пароль студента');
+        throw Exception(tr('Неверный логин или пароль студента'));
       }
       throw BmstuNetworkException.fromDio(e);
     } catch (e) {
@@ -505,7 +505,7 @@ class BmstuApiService {
       }
     } on DioException catch (dioErr) {
       if (dioErr.response?.statusCode == 401 || dioErr.response?.statusCode == 403) {
-        throw BmstuAuthException('Сессия устарела или требуется авторизация в ЛКС');
+        throw BmstuAuthException(tr('Сессия устарела или требуется авторизация в ЛКС'));
       }
       throw BmstuNetworkException.fromDio(dioErr);
     }
@@ -519,7 +519,7 @@ class BmstuApiService {
     try {
       final resp = await _dio.get('$apiBase/student/$stageUuid/progress');
       if (resp.statusCode == 401 || resp.statusCode == 403) {
-        throw BmstuAuthException('Сессия ЛКС устарела (${resp.statusCode})');
+        throw BmstuAuthException(tr('Сессия ЛКС устарела ({0})', [resp.statusCode]));
       }
 
       if (resp.statusCode == 200 && resp.data is Map) {
@@ -533,15 +533,15 @@ class BmstuApiService {
       // Check if Keycloak SSO returned an HTML login page
       final dataStr = resp.data?.toString() ?? '';
       if (dataStr.contains('login-actions') || dataStr.contains('auth.bmstu.ru')) {
-        throw BmstuAuthException('Сессия ЛКС устарела (перенаправление на вход)');
+        throw BmstuAuthException(tr('Сессия ЛКС устарела (перенаправление на вход)'));
       }
     } on DioException catch (dioErr) {
       if (dioErr.response?.statusCode == 401 || dioErr.response?.statusCode == 403) {
-        throw BmstuAuthException('Сессия ЛКС устарела');
+        throw BmstuAuthException(tr('Сессия ЛКС устарела'));
       }
       final respStr = dioErr.response?.data?.toString() ?? '';
       if (respStr.contains('login') || respStr.contains('auth.bmstu.ru')) {
-        throw BmstuAuthException('Сессия ЛКС устарела (SSO)');
+        throw BmstuAuthException(tr('Сессия ЛКС устарела (SSO)'));
       }
       rethrow;
     }
@@ -606,7 +606,7 @@ class BmstuApiService {
       }
     } on DioException catch (dioErr) {
       if (dioErr.response?.statusCode == 401 || dioErr.response?.statusCode == 403) {
-        throw BmstuAuthException('Для поиска преподавателей требуется авторизация в ЛКС');
+        throw BmstuAuthException(tr('Для поиска преподавателей требуется авторизация в ЛКС'));
       }
       throw BmstuNetworkException.fromDio(dioErr);
     }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../services/app_update.dart';
+import '../l10n/l10n.dart';
 
 /// Offers a newer APK, downloads it with progress and hands it to the system installer.
 class AppUpdateDialog extends StatefulWidget {
@@ -25,7 +26,7 @@ class AppUpdateDialog extends StatefulWidget {
     if (!context.mounted) return;
     if (info == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Установлена последняя версия')),
+        SnackBar(content: Text(tr('Установлена последняя версия'))),
       );
       return;
     }
@@ -73,7 +74,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (!mounted) return;
       setState(() {
         _downloading = false;
-        _message = 'Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.';
+        _message = tr('Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.');
       });
       return;
     }
@@ -90,13 +91,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         case InstallOutcome.started:
           break;
         case InstallOutcome.needsPermission:
-          _message = 'Разрешите BMSTU neo устанавливать приложения в открывшихся настройках, '
-              'вернитесь и нажмите «Установить».';
+          _message = tr('Разрешите BMSTU neo устанавливать приложения в открывшихся настройках, вернитесь и нажмите «Установить».');
         case InstallOutcome.corrupted:
           _path = null; // download again next time
-          _message = 'Файл скачался с ошибкой. Попробуйте ещё раз.';
+          _message = tr('Файл скачался с ошибкой. Попробуйте ещё раз.');
         case InstallOutcome.failed:
-          _message = 'Не удалось открыть установщик. Скачайте APK с сайта bmstuneo.xyz.';
+          _message = tr('Не удалось открыть установщик. Скачайте APK с сайта bmstuneo.xyz.');
       }
     });
   }
@@ -105,9 +105,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final info = widget.info;
-    final sizeMb = info.size > 0 ? ' · ${(info.size / 1000000).round()} МБ' : '';
+    final sizeMb = info.size > 0 ? tr(' · {0} МБ', [(info.size / 1000000).round()]) : '';
     return AlertDialog(
-      title: Text('Доступна версия ${info.versionName}'),
+      title: Text(tr('Доступна версия {0}', [info.versionName])),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -117,7 +117,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               Text(info.notes, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 12),
             ],
-            Text('Обновление скачается с bmstuneo.xyz$sizeMb. Данные и вход сохранятся.',
+            Text(tr('Обновление скачается с bmstuneo.xyz{0}. Данные и вход сохранятся.', [sizeMb]),
                 style: theme.textTheme.bodySmall),
             if (_downloading) ...[
               const SizedBox(height: 16),
@@ -137,15 +137,15 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               widget.updater.skip(info);
               Navigator.of(context).pop();
             },
-            child: const Text('Пропустить'),
+            child: Text(tr('Пропустить')),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(_downloading ? 'Отмена' : 'Позже'),
+          child: Text(_downloading ? tr('Отмена') : tr('Позже')),
         ),
         FilledButton(
           onPressed: _downloading ? null : _update,
-          child: Text(_path != null ? 'Установить' : 'Обновить'),
+          child: Text(_path != null ? tr('Установить') : tr('Обновить')),
         ),
       ],
     );

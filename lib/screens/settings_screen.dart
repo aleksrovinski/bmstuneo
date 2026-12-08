@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../providers/schedule_provider.dart';
 import '../providers/progress_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/language_provider.dart';
 import '../services/widget_sync_service.dart';
 import '../services/cache_service.dart';
 import '../constants/app_mode.dart';
@@ -17,6 +18,7 @@ import '../widgets/group_picker_sheet.dart';
 import 'login_screen.dart';
 import '../widgets/live_activity_settings_sheet.dart';
 import '../widgets/notification_settings_card.dart';
+import '../l10n/l10n.dart';
 
 /// Everything configurable, opened from the gear on the profile tab.
 class SettingsScreen extends StatefulWidget {
@@ -55,7 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _loadCacheStats();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Кэш данных очищен')),
+        SnackBar(content: Text(tr('Кэш данных очищен'))),
       );
     }
   }
@@ -71,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ]);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Данные обновлены из ЛКС')),
+        SnackBar(content: Text(tr('Данные обновлены из ЛКС'))),
       );
     }
   }
@@ -80,6 +82,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final auth = context.read<AuthProvider>();
     final group = await GroupPickerSheet.show(context, currentGroupTitle: auth.currentGroupTitle);
     if (group != null) await auth.setPrimaryGroup(group);
+  }
+
+  /// The widget and Live Activity draw their texts from the synced schedule: resend it in the new language.
+  Future<void> _setLanguage(LanguageProvider lang, AppLanguage language) async {
+    final sched = context.read<ScheduleProvider>();
+    await lang.setLanguage(language);
+    await WidgetSyncService.updateScheduleWidget(scheduleProvider: sched);
   }
 
   Future<void> _addWidget() async {
@@ -97,8 +106,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(pinned
-            ? 'Подтвердите добавление виджета на экране'
-            : 'Удерживайте палец на рабочем столе → Виджеты → BMSTU neo'),
+            ? tr('Подтвердите добавление виджета на экране')
+            : tr('Удерживайте палец на рабочем столе → Виджеты → BMSTU neo')),
       ),
     );
   }
@@ -112,18 +121,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final timeFormat = DateFormat('dd.MM HH:mm');
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Настройки')),
+      appBar: AppBar(title: Text(tr('Настройки'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          const _SectionTitle('Основная группа'),
+          _SectionTitle(tr('Основная группа')),
           _Group(children: [
             ListTile(
               leading: const Icon(Icons.groups_rounded),
               title: Text(auth.currentGroupTitle),
               subtitle: Text(auth.hasPrimaryOverride
-                  ? 'Выбрана вручную · своя группа ${auth.ownGroupTitle}'
-                  : (auth.isGuest ? 'Главная, виджет и уведомления — по этой группе' : 'Своя группа из ЛКС')),
+                  ? tr('Выбрана вручную · своя группа {0}', [auth.ownGroupTitle])
+                  : (auth.isGuest ? tr('Главная, виджет и уведомления — по этой группе') : tr('Своя группа из ЛКС'))),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: _pickPrimaryGroup,
             ),
@@ -131,24 +140,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (sched.hiddenLessons.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.visibility_off_outlined),
-                title: Text('Скрытые пары: ${sched.hiddenLessons.length}'),
-                subtitle: const Text('Не видны в расписании, на главной и в виджете'),
-                trailing: TextButton(onPressed: () => _unhideAll(sched), child: const Text('Вернуть все')),
+                title: Text(tr('Скрытые пары: {0}', [sched.hiddenLessons.length])),
+                subtitle: Text(tr('Не видны в расписании, на главной и в виджете')),
+                trailing: TextButton(onPressed: () => _unhideAll(sched), child: Text(tr('Вернуть все'))),
               ),
             if (auth.hasPrimaryOverride)
               ListTile(
                 leading: const Icon(Icons.undo_rounded),
-                title: Text('Вернуть свою группу (${auth.ownGroupTitle})'),
+                title: Text(tr('Вернуть свою группу ({0})', [auth.ownGroupTitle])),
                 onTap: () => auth.setPrimaryGroup(null),
               ),
           ]),
 
           if (auth.isFullAuth) ...[
-            const _SectionTitle('Вход в ЛКС'),
+            _SectionTitle(tr('Вход в ЛКС')),
             _Group(children: [
               SwitchListTile(
                 secondary: const Icon(Icons.password_rounded),
-                title: const Text('Сохранять пароль'),
+                title: Text(tr('Сохранять пароль')),
                 subtitle: Text(auth.isPasswordSaved ? LoginScreen.passwordSavedHint : LoginScreen.passwordNotSavedHint),
                 value: auth.isPasswordSaved,
                 onChanged: _setPasswordSaved,
@@ -156,75 +165,87 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ]),
           ],
 
-          const _SectionTitle('Оформление'),
-          _Group(children: [_buildThemeTile(context, themeProv)]),
+          _SectionTitle(tr('Оформление')),
+          _Group(children: [
+            _buildThemeTile(context, themeProv),
+            _buildLanguageTile(context),
+            // Only during the season (December – January 14): off-season there is nothing to toggle
+            if (themeProv.isFestiveSeason)
+              SwitchListTile(
+                secondary: const Icon(Icons.ac_unit_rounded),
+                title: Text(tr('Новогоднее настроение')),
+                subtitle: Text(tr('Снег в приложении, гирлянда и праздничные приветствия')),
+                value: themeProv.festiveEnabled,
+                onChanged: themeProv.setFestiveEnabled,
+              ),
+          ]),
 
-          const _SectionTitle('Уведомления и виджет'),
+          _SectionTitle(tr('Уведомления и виджет')),
           // Hides itself when there is nothing to notify about (guest without mail, demo)
           const NotificationSettingsCard(),
           _Group(children: [
             ListTile(
               leading: const Icon(Icons.timelapse_rounded),
-              title: const Text('Текущая пара в уведомлении'),
-              subtitle: const Text('Live Update с таймером'),
+              title: Text(tr('Текущая пара в уведомлении')),
+              subtitle: Text(tr('Live Update с таймером')),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => LiveActivitySettingsSheet.show(context),
             ),
             ListTile(
               leading: const Icon(Icons.widgets_rounded),
-              title: const Text('Виджет на рабочий стол'),
-              subtitle: const Text('Пары на сегодня или на завтра'),
+              title: Text(tr('Виджет на рабочий стол')),
+              subtitle: Text(tr('Пары на сегодня или на завтра')),
               trailing: const Icon(Icons.add_rounded),
               onTap: _addWidget,
             ),
           ]),
 
-          const _SectionTitle('Данные'),
+          _SectionTitle(tr('Данные')),
           _Group(children: [
             ListTile(
               leading: const Icon(Icons.calendar_month_rounded),
-              title: const Text('Расписание группы'),
+              title: Text(tr('Расписание группы')),
               subtitle: Text(_syncLine(sched.syncStatus?.isLive, sched.syncStatus?.lastUpdated, timeFormat,
-                  '${sched.allLessons.length} занятий')),
+                  tr('{0} занятий', [sched.allLessons.length]))),
             ),
             if (auth.isFullAuth)
               ListTile(
                 leading: const Icon(Icons.school_rounded),
-                title: const Text('Успеваемость'),
+                title: Text(tr('Успеваемость')),
                 subtitle: Text(_syncLine(prog.syncStatus?.isLive, prog.syncStatus?.lastUpdated, timeFormat,
-                    '${prog.disciplines.length} дисциплин')),
+                    tr('{0} дисциплин', [prog.disciplines.length]))),
               ),
             ListTile(
               leading: const Icon(Icons.sync_rounded),
-              title: const Text('Обновить всё сейчас'),
+              title: Text(tr('Обновить всё сейчас')),
               enabled: !(sched.isLoading || prog.isLoading),
               onTap: _syncAll,
             ),
             ListTile(
               leading: const Icon(Icons.cleaning_services_rounded),
-              title: const Text('Очистить кэш'),
-              subtitle: const Text('Нужен для работы без интернета'),
+              title: Text(tr('Очистить кэш')),
+              subtitle: Text(tr('Нужен для работы без интернета')),
               trailing: Text(
-                _isLoadingCacheStats ? '…' : (_cacheStats?.formattedTotalSize ?? '0 КБ'),
+                _isLoadingCacheStats ? '…' : (_cacheStats?.formattedTotalSize ?? tr('{0} КБ', [0])),
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               onTap: _clearCache,
             ),
           ]),
 
-          const _SectionTitle('О приложении'),
+          _SectionTitle(tr('О приложении')),
           _Group(children: [
             ListTile(
               leading: const BmstuNeoLogo(size: 32),
               title: Text('${AppVersion.appName} ${AppVersion.displayVersion}'),
               subtitle: Text(AppMode.isDemo
-                  ? 'Демо-версия: данные вымышленные, ЛКС не используется'
-                  : 'Неофициальный клиент ЛКС МГТУ им. Н.Э. Баумана'),
+                  ? tr('Демо-версия: данные вымышленные, ЛКС не используется')
+                  : tr('Неофициальный клиент ЛКС МГТУ им. Н.Э. Баумана')),
             ),
             if (AppUpdater.isSupported)
               ListTile(
                 leading: const Icon(Icons.system_update_rounded),
-                title: const Text('Проверить обновления'),
+                title: Text(tr('Проверить обновления')),
                 onTap: () => AppUpdateDialog.checkNow(context),
               ),
           ]),
@@ -239,7 +260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await auth.forgetPassword();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Пароль удалён с устройства')),
+        SnackBar(content: Text(tr('Пароль удалён с устройства'))),
       );
       return;
     }
@@ -253,13 +274,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await sched.unhideAll();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Пары снова видны: $count')),
+      SnackBar(content: Text(tr('Пары снова видны: {0}', [count]))),
     );
   }
 
   String _syncLine(bool? isLive, DateTime? updated, DateFormat format, String count) {
-    if (updated == null) return 'Ещё не загружено';
-    return '${isLive == true ? 'Обновлено' : 'Сохранённая копия'} ${format.format(updated)} · $count';
+    if (updated == null) return tr('Ещё не загружено');
+    return tr(isLive == true ? 'Обновлено {0} · {1}' : 'Сохранённая копия {0} · {1}', [format.format(updated), count]);
   }
 
   Widget _buildSubgroupTile(BuildContext context, ScheduleProvider sched) {
@@ -300,7 +321,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Icon(Icons.people_outline_rounded, color: scheme.onSurfaceVariant),
               const SizedBox(width: 16),
               Expanded(
-                child: Text('Подгруппа', style: Theme.of(context).textTheme.bodyLarge),
+                child: Text(tr('Подгруппа'), style: Theme.of(context).textTheme.bodyLarge),
               ),
             ],
           ),
@@ -309,9 +330,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              chip('Все', null),
-              for (var i = 1; i <= sched.subgroupCount; i++) chip('Подгруппа $i', i),
+              chip(tr('Все'), null),
+              for (var i = 1; i <= sched.subgroupCount; i++) chip(tr('Подгруппа {0}', [i]), i),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageTile(BuildContext context) {
+    final lang = context.watch<LanguageProvider>();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(tr('Язык интерфейса'), style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<AppLanguage>(
+              segments: [
+                for (final l in AppLanguage.values)
+                  ButtonSegment(
+                    value: l,
+                    label: Text(l.title),
+                  ),
+              ],
+              showSelectedIcon: false,
+              selected: {lang.language},
+              onSelectionChanged: (set) => _setLanguage(lang, set.first),
+            ),
           ),
         ],
       ),
@@ -333,7 +383,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ButtonSegment(
                     value: mode,
                     icon: Icon(mode.icon, size: 18),
-                    label: Text(mode == AppThemeMode.system ? 'Авто' : mode.title),
+                    label: Text(mode == AppThemeMode.system ? tr('Авто') : mode.title),
                   ),
               ],
               showSelectedIcon: false,
@@ -342,7 +392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('Цвет: ${themeProv.accentColor.title}', style: theme.textTheme.labelLarge),
+          Text(tr('Цвет: {0}', [themeProv.accentColor.title]), style: theme.textTheme.labelLarge),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -373,17 +423,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Как добавить виджет', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(tr('Как добавить виджет'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              const Text('1. Зажмите свободное место на экране «Домой».'),
+              Text(tr('1. Зажмите свободное место на экране «Домой».')),
               const SizedBox(height: 6),
-              const Text('2. Нажмите «+» в верхнем углу.'),
+              Text(tr('2. Нажмите «+» в верхнем углу.')),
               const SizedBox(height: 6),
-              const Text('3. Найдите BMSTU neo и выберите размер.'),
+              Text(tr('3. Найдите BMSTU neo и выберите размер.')),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Понятно')),
+                child: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Понятно'))),
               ),
             ],
           ),

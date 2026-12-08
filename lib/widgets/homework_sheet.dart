@@ -4,27 +4,28 @@ import '../models/homework_note.dart';
 import '../providers/homework_provider.dart';
 import '../providers/schedule_provider.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
-const _months = ['янв.', 'февр.', 'марта', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
-const _weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+List<String> get _months => [tr('янв.'), tr('февр.'), tr('марта'), tr('апр.'), tr('мая'), tr('июня'), tr('июля'), tr('авг.'), tr('сент.'), tr('окт.'), tr('нояб.'), tr('дек.')];
+List<String> get _weekdays => [tr('пн'), tr('вт'), tr('ср'), tr('чт'), tr('пт'), tr('сб'), tr('вс')];
 
 String _two(int v) => v.toString().padLeft(2, '0');
 
 /// "сегодня", "завтра" or "чт, 6 нояб." for [date] as seen at [now].
 String homeworkDay(DateTime date, DateTime now) {
   final days = DateTime(date.year, date.month, date.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-  if (days == 0) return 'сегодня';
-  if (days == 1) return 'завтра';
-  if (days == -1) return 'вчера';
+  if (days == 0) return tr('сегодня');
+  if (days == 1) return tr('завтра');
+  if (days == -1) return tr('вчера');
   return '${_weekdays[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]}';
 }
 
 /// When the homework is due, as shown under the note.
 String homeworkDueLabel(HomeworkNote note, DateTime now) {
   final day = homeworkDay(note.due, now);
-  if (note.isOverdue(now)) return 'Просрочено · $day';
-  if (note.kind == HomeworkKind.quick) return 'К паре · $day, ${_two(note.due.hour)}:${_two(note.due.minute)}';
-  return 'Срок · $day';
+  if (note.isOverdue(now)) return tr('Просрочено · {0}', [day]);
+  if (note.kind == HomeworkKind.quick) return tr('К паре · {0}, {1}:{2}', [day, _two(note.due.hour), _two(note.due.minute)]);
+  return tr('Срок · {0}', [day]);
 }
 
 /// Bottom sheet to add or edit a homework note.
@@ -88,7 +89,7 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
       initialDate: _deadline ?? now.add(const Duration(days: 7)),
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Срок сдачи',
+      helpText: tr('Срок сдачи'),
     );
     if (picked != null) setState(() => _deadline = picked);
   }
@@ -129,7 +130,7 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.existing == null ? 'Новое домашнее задание' : 'Домашнее задание',
+              widget.existing == null ? tr('Новое домашнее задание') : tr('Домашнее задание'),
               style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
@@ -139,7 +140,7 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
               DropdownButtonFormField<String>(
                 initialValue: _discipline,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Предмет', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: tr('Предмет'), border: OutlineInputBorder()),
                 items: [
                   for (final d in disciplines) DropdownMenuItem(value: d, child: Text(d, overflow: TextOverflow.ellipsis)),
                 ],
@@ -148,16 +149,16 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
             const SizedBox(height: 16),
             SegmentedButton<HomeworkKind>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: HomeworkKind.quick,
                   icon: Icon(Icons.bolt_rounded, size: 18),
-                  label: Text('К след. паре'),
+                  label: Text(tr('К след. паре')),
                 ),
                 ButtonSegment(
                   value: HomeworkKind.long,
                   icon: Icon(Icons.event_rounded, size: 18),
-                  label: Text('К сроку'),
+                  label: Text(tr('К сроку')),
                 ),
               ],
               selected: {_kind},
@@ -168,16 +169,16 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
               _DueRow(
                 icon: Icons.schedule_rounded,
                 text: _discipline == null
-                    ? 'Выберите предмет, чтобы найти следующую пару'
+                    ? tr('Выберите предмет, чтобы найти следующую пару')
                     : next == null
-                        ? 'Пар по этому предмету в расписании нет — укажите срок'
-                        : 'К паре ${homeworkDay(next.start, now)}, ${_two(next.start.hour)}:${_two(next.start.minute)} · ${next.where}',
+                        ? tr('Пар по этому предмету в расписании нет — укажите срок')
+                        : tr('К паре {0}, {1}:{2} · {3}', [homeworkDay(next.start, now), _two(next.start.hour), _two(next.start.minute), next.where]),
               )
             else
               OutlinedButton.icon(
                 onPressed: _pickDeadline,
                 icon: const Icon(Icons.calendar_month_rounded),
-                label: Text(_deadline == null ? 'Выбрать срок' : 'Срок: ${homeworkDay(_deadline!, now)}'),
+                label: Text(_deadline == null ? tr('Выбрать срок') : tr('Срок: {0}', [homeworkDay(_deadline!, now)])),
               ),
             const SizedBox(height: 16),
             TextField(
@@ -186,9 +187,9 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
               minLines: 3,
               maxLines: 8,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Что задали',
-                hintText: 'Например: № 4.12–4.18, повторить формулы Грина',
+              decoration: InputDecoration(
+                labelText: tr('Что задали'),
+                hintText: tr('Например: № 4.12–4.18, повторить формулы Грина'),
                 border: OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
@@ -197,7 +198,7 @@ class _HomeworkSheetState extends State<HomeworkSheet> {
             FilledButton(
               onPressed: canSave ? () => _save(due) : null,
               style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-              child: const Text('Сохранить'),
+              child: Text(tr('Сохранить')),
             ),
           ],
         ),
@@ -254,8 +255,8 @@ class HomeworkTile extends StatelessWidget {
       onDismissed: (_) {
         homework.remove(note);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('Задание удалено'),
-          action: SnackBarAction(label: 'Вернуть', onPressed: () => homework.restore(note)),
+          content: Text(tr('Задание удалено')),
+          action: SnackBarAction(label: tr('Вернуть'), onPressed: () => homework.restore(note)),
         ));
       },
       child: ListTile(
@@ -263,7 +264,7 @@ class HomeworkTile extends StatelessWidget {
         leading: Checkbox(
           value: note.done,
           onChanged: (v) => homework.setDone(note, v ?? false),
-          semanticLabel: note.done ? 'Отметить как невыполненное' : 'Отметить как выполненное',
+          semanticLabel: note.done ? tr('Отметить как невыполненное') : tr('Отметить как выполненное'),
         ),
         title: Text(
           note.text,

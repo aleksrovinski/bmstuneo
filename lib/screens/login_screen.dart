@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/group_picker_sheet.dart';
 import '../widgets/bmstu_neo_logo.dart';
 import '../constants/app_version.dart';
+import '../l10n/l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   /// Opened over the app when the saved session can't be renewed: no guest
@@ -14,12 +15,10 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.isReauth = false});
 
   // Shared with the switch in settings, so both places explain the choice the same way
-  static const passwordSavedHint =
-      'Хранится только на этом устройстве, в защищённом хранилище. Когда сессия ЛКС истечёт, '
-      'приложение войдёт снова само';
-  static const passwordNotSavedHint =
-      'Когда сессия ЛКС истечёт, пароль придётся ввести снова; до этого не будет и фоновых '
-      'уведомлений об оценках';
+  static String get passwordSavedHint =>
+      tr('Хранится только на этом устройстве, в защищённом хранилище. Когда сессия ЛКС истечёт, приложение войдёт снова само');
+  static String get passwordNotSavedHint =>
+      tr('Когда сессия ЛКС истечёт, пароль придётся ввести снова; до этого не будет и фоновых уведомлений об оценках');
 
   static Future<void> showReauth(BuildContext context) => Navigator.of(context).push(
         MaterialPageRoute(fullscreenDialog: true, builder: (_) => const LoginScreen(isReauth: true)),
@@ -50,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Введите логин и пароль от ЛКС / почты МГТУ'),
+          content: Text(tr('Введите логин и пароль от ЛКС / почты МГТУ')),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -97,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-      appBar: widget.isReauth ? AppBar(title: const Text('Повторный вход в ЛКС')) : null,
+      appBar: widget.isReauth ? AppBar(title: Text(tr('Повторный вход в ЛКС'))) : null,
       body: SafeArea(
         // Lets the system password manager (Google, iCloud Keychain, Bitwarden...) fill
         // the login and password, and offer to save them after a successful login.
@@ -132,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Личный кабинет студента МГТУ им. Баумана',
+                    tr('Личный кабинет студента МГТУ им. Баумана'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
@@ -162,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Username Input
                   Text(
-                    'Логин или корпоративная почта',
+                    tr('Логин или корпоративная почта'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -180,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: theme.colorScheme.onSurface,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'логин (например, stud2026 или @student.bmstu.ru)',
+                      hintText: tr('логин (например, stud2026 или @student.bmstu.ru)'),
                       hintStyle: TextStyle(
                         fontSize: 13,
                         color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
@@ -215,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Password Input
                   Text(
-                    'Пароль единой учетной записи МГТУ',
+                    tr('Пароль единой учетной записи МГТУ'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -246,7 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       suffixIcon: IconButton(
-                        tooltip: _obscurePassword ? 'Показать пароль' : 'Скрыть пароль',
+                        tooltip: _obscurePassword ? tr('Показать пароль') : tr('Скрыть пароль'),
                         icon: Icon(
                           _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                           size: 20,
@@ -307,7 +306,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Сохранить пароль',
+                                  tr('Сохранить пароль'),
                                   style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface),
                                 ),
                                 const SizedBox(height: 2),
@@ -342,8 +341,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: theme.colorScheme.onPrimary,
                             ),
                           )
-                        : const Text(
-                            'Войти через SSO МГТУ',
+                        : Text(
+                            tr('Войти через SSO МГТУ'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -360,7 +359,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
-                            'или',
+                            tr('или'),
                             style: TextStyle(
                               fontSize: 13,
                               color: theme.colorScheme.onSurfaceVariant,
@@ -376,8 +375,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     OutlinedButton.icon(
                       onPressed: auth.isLoading ? null : _handleGuestMode,
                       icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                      label: const Text(
-                        'Гостевой режим (только расписание)',
+                      label: Text(
+                        tr('Гостевой режим (только расписание)'),
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -395,7 +394,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Security notice
                   Text(
-                    'Данные отправляются напрямую на сервер аутентификации sso.bmstu.ru в зашифрованном виде.',
+                    tr('Данные отправляются напрямую на сервер аутентификации sso.bmstu.ru в зашифрованном виде.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,

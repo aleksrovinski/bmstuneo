@@ -9,6 +9,7 @@ import '../services/background_sync.dart';
 import '../services/bmstu_api_service.dart';
 import '../services/bmstu_groups_catalog.dart';
 import '../services/cache_store.dart';
+import '../l10n/l10n.dart';
 
 class AuthProvider with ChangeNotifier {
   static const cachedProfileKey = CacheStore.profileKey;
@@ -71,7 +72,7 @@ class AuthProvider with ChangeNotifier {
       ? _guestGroupTitle
       : (_userProfile?.groupTitle.isNotEmpty == true
           ? _userProfile!.groupTitle
-          : 'Студент');
+          : tr('Студент'));
 
   String get ownGroupUuid => _isGuest
       ? _guestGroupUuid
@@ -346,7 +347,7 @@ class AuthProvider with ChangeNotifier {
         notifyListeners();
         return true;
       } else {
-        _errorMessage = 'Не удалось получить профиль студента';
+        _errorMessage = tr('Не удалось получить профиль студента');
       }
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');

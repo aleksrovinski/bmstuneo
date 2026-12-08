@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/user_profile.dart';
 import 'qr_pass_dialog.dart';
+import '../l10n/l10n.dart';
 
 class StudentIdCard extends StatefulWidget {
   final UserProfile user;
@@ -110,7 +111,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'МГТУ им. Н.Э. Баумана',
+                              tr('МГТУ им. Н.Э. Баумана'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
@@ -132,8 +133,8 @@ class _StudentIdCardState extends State<StudentIdCard> {
                       ),
                       child: Text(
                         widget.isGuest
-                            ? 'ГОСТЬ'
-                            : (user.cardNumber != null ? '№ ${user.cardNumber}' : 'БИЛЕТ СТУДЕНТА'),
+                            ? tr('ГОСТЬ')
+                            : (user.cardNumber != null ? '№ ${user.cardNumber}' : tr('БИЛЕТ СТУДЕНТА')),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -169,7 +170,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.isGuest ? 'Гостевой доступ' : user.fullName,
+                            widget.isGuest ? tr('Гостевой доступ') : user.fullName,
                             style: const TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w900,
@@ -207,7 +208,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    '${user.course} курс • ${user.semester} сем.',
+                                    tr('{0} курс • {1} сем.', [user.course, user.semester]),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -271,7 +272,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(
-                                    user.state,
+                                    trData(user.state),
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -290,7 +291,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              user.studyTypeTitle,
+                              trData(user.studyTypeTitle),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -318,25 +319,25 @@ class _StudentIdCardState extends State<StudentIdCard> {
 
                   if (!widget.isGuest && (user.formattedStateStart != null || user.statusKind != StudentStatusKind.studying)) ...[
                     _buildInfoRow(
-                      'Статус',
+                      tr('Статус'),
                       user.formattedStateStart != null
-                          ? '${user.state} (с ${user.formattedStateStart})'
-                          : user.state,
+                          ? tr('{0} (с {1})', [trData(user.state), user.formattedStateStart])
+                          : trData(user.state),
                     ),
                     const SizedBox(height: 8),
                   ],
 
                   if (user.specializationTitle != null && user.specializationTitle!.isNotEmpty) ...[
-                    _buildInfoRow('Специализация', user.specializationTitle!),
+                    _buildInfoRow(tr('Специализация'), user.specializationTitle!),
                     const SizedBox(height: 8),
                   ],
 
                   if (user.agreements.isNotEmpty) ...[
-                    _buildInfoRow('Договор', '${user.agreements.first.number} от ${user.agreements.first.date}'),
+                    _buildInfoRow(tr('Договор'), tr('{0} от {1}', [user.agreements.first.number, user.agreements.first.date])),
                     const SizedBox(height: 8),
                   ],
 
-                  _buildInfoRow('Общежитие', user.hasDormitory ? 'Предоставляется' : 'Не требуется'),
+                  _buildInfoRow(tr('Общежитие'), user.hasDormitory ? tr('Предоставляется') : tr('Не требуется')),
                   const SizedBox(height: 12),
 
                   if (user.qrUrl != null && user.qrUrl!.isNotEmpty)
@@ -357,8 +358,8 @@ class _StudentIdCardState extends State<StudentIdCard> {
                           groupTitle: user.groupTitle,
                         ),
                         icon: const Icon(Icons.qr_code_rounded, size: 18),
-                        label: const Text(
-                          'Открыть QR-пропуск на турникет',
+                        label: Text(
+                          tr('Открыть QR-пропуск на турникет'),
                           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                         ),
                       ),
@@ -405,7 +406,7 @@ class _StudentIdCardState extends State<StudentIdCard> {
     if (widget.isGuest || user.photoUrl == null || user.photoUrl!.isEmpty) {
       return Center(
         child: Text(
-          widget.isGuest ? 'Г' : user.initials,
+          widget.isGuest ? tr('Г') : user.initials,
           style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w900,

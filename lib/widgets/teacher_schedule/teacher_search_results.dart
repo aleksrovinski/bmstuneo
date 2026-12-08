@@ -4,6 +4,7 @@ import '../../models/teacher_search_item.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../screens/login_screen.dart';
+import '../../l10n/l10n.dart';
 
 /// Body of the teacher search: favourites and a hint while the query is empty,
 /// then the found teachers.
@@ -48,7 +49,7 @@ class TeacherSearchResults extends StatelessWidget {
                   const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Избранные преподаватели',
+                    tr('Избранные преподаватели'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -77,7 +78,7 @@ class TeacherSearchResults extends StatelessWidget {
                       ft.title,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
-                    subtitle: const Text('Преподаватель МГТУ', style: TextStyle(fontSize: 12)),
+                    subtitle: Text(tr('Преподаватель МГТУ'), style: TextStyle(fontSize: 12)),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => onSelect(ft),
                   ),
@@ -99,7 +100,7 @@ class TeacherSearchResults extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Поиск по преподавателям',
+                    tr('Поиск по преподавателям'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -107,8 +108,8 @@ class TeacherSearchResults extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     auth.isGuest
-                        ? 'В гостевом режиме доступен поиск по преподавателям текущей группы. Для поиска по всем преподавателям МГТУ войдите в аккаунт ЛКС.'
-                        : 'Введите фамилию преподавателя МГТУ им. Баумана для просмотра его полного расписания',
+                        ? tr('В гостевом режиме доступен поиск по преподавателям текущей группы. Для поиска по всем преподавателям МГТУ войдите в аккаунт ЛКС.')
+                        : tr('Введите фамилию преподавателя МГТУ им. Баумана для просмотра его полного расписания'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -124,7 +125,7 @@ class TeacherSearchResults extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.login_rounded),
-                      label: const Text('Войти в ЛКС'),
+                      label: Text(tr('Войти в ЛКС')),
                     ),
                   ],
                 ],
@@ -149,14 +150,14 @@ class TeacherSearchResults extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Преподаватель не найден',
+                tr('Преподаватель не найден'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Попробуйте изменить запрос или ввести только фамилию',
+                tr('Попробуйте изменить запрос или ввести только фамилию'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -212,7 +213,7 @@ class TeacherSearchResults extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Преподаватель МГТУ',
+                          tr('Преподаватель МГТУ'),
                           style: TextStyle(
                             fontSize: 12,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -226,7 +227,7 @@ class TeacherSearchResults extends StatelessWidget {
                       isFav ? Icons.star_rounded : Icons.star_outline_rounded,
                       color: isFav ? Colors.amber : theme.colorScheme.outline,
                     ),
-                    tooltip: isFav ? 'Удалить из избранных' : 'Добавить в избранные',
+                    tooltip: isFav ? tr('Удалить из избранных') : tr('Добавить в избранные'),
                     onPressed: fav == null ? null : () => fav!.toggleTeacherFavorite(item),
                   ),
                   Icon(

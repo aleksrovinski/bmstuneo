@@ -8,11 +8,12 @@ import 'package:xml/xml.dart';
 import '../models/mail_folder.dart';
 import '../models/mail_message.dart';
 import 'bmstu_api_service.dart' show BmstuNetworkException;
+import '../l10n/l10n.dart';
 
 /// The mail server rejected the login or password.
 class MailAuthException implements Exception {
   final String message;
-  MailAuthException([this.message = 'Неверный логин или пароль от почты']);
+  MailAuthException([String? message]) : message = message ?? tr('Неверный логин или пароль от почты');
   @override
   String toString() => message;
 }
@@ -46,7 +47,7 @@ class _Reply {
   String? error;
 
   void check() {
-    if (!answered) throw MailServerException('Почтовый сервер МГТУ не ответил на запрос');
+    if (!answered) throw MailServerException(tr('Почтовый сервер МГТУ не ответил на запрос'));
     final text = error;
     if (text != null) throw MailServerException(MailService.describeError(text));
   }
@@ -192,7 +193,7 @@ class MailService {
             .map((e) => e.getElement('EMail'))
             .nonNulls
             .firstOrNull;
-        if (email == null) throw MailServerException('Письмо не найдено — возможно, его уже удалили');
+        if (email == null) throw MailServerException(tr('Письмо не найдено — возможно, его уже удалили'));
         return parseEmail(email, mailbox: mailbox, uid: uid);
       });
 
@@ -336,7 +337,7 @@ class MailService {
       try {
         return await action();
       } on _SessionLost {
-        throw MailServerException('Почтовый сервер МГТУ сбрасывает соединение. Попробуйте позже');
+        throw MailServerException(tr('Почтовый сервер МГТУ сбрасывает соединение. Попробуйте позже'));
       }
     }
   }
@@ -349,7 +350,7 @@ class MailService {
     final login = () async {
       final user = _userName;
       final pass = _password;
-      if (user == null || pass == null) throw MailAuthException('Войдите в почту ещё раз');
+      if (user == null || pass == null) throw MailAuthException(tr('Войдите в почту ещё раз'));
       await _openSession(user, pass);
     }();
     _loginInFlight = login;
@@ -440,7 +441,7 @@ class MailService {
         reply.answered = true;
         final errorText = el.getAttribute('errorText');
         if (errorText != null && errorText.toLowerCase().contains('disconnected')) throw _SessionLost(sid);
-        reply.error = errorText ?? (el.getAttribute('errorNum') != null ? 'ошибка ${el.getAttribute('errorNum')}' : null);
+        reply.error = errorText ?? (el.getAttribute('errorNum') != null ? tr('ошибка {0}', [el.getAttribute('errorNum')]) : null);
       } else {
         reply.data.add(el);
       }
@@ -454,7 +455,7 @@ class MailService {
   static ({String sessionId, MailIdentity identity}) parseLoginResponse(String body) {
     final root = _parseXimss(body);
     if (root == null) {
-      throw MailServerException('Почтовый сервер МГТУ ответил непонятно. Попробуйте позже');
+      throw MailServerException(tr('Почтовый сервер МГТУ ответил непонятно. Попробуйте позже'));
     }
     final first = root.childElements.firstOrNull;
     if (first != null && first.localName == 'session') {
@@ -475,20 +476,20 @@ class MailService {
     if (error == null || lower.contains('password') || lower.contains('unknown') || lower.contains('incorrect')) {
       throw MailAuthException();
     }
-    throw MailServerException('Почта МГТУ не пускает: $error');
+    throw MailServerException(tr('Почта МГТУ не пускает: {0}', [error]));
   }
 
   /// Russian wording for the server's error texts users are likely to meet.
   static String describeError(String errorText) {
     final lower = errorText.toLowerCase();
     if (lower.contains('quota') || lower.contains('too large')) {
-      return 'Почтовый ящик переполнен или письмо слишком большое';
+      return tr('Почтовый ящик переполнен или письмо слишком большое');
     }
     if (lower.contains('unknown mailbox') || lower.contains('does not exist') || lower.contains('not found')) {
-      return 'Папка или письмо не найдены на сервере';
+      return tr('Папка или письмо не найдены на сервере');
     }
-    if (lower.contains('address')) return 'Сервер не принял адрес: $errorText';
-    return 'Почтовый сервер МГТУ: $errorText';
+    if (lower.contains('address')) return tr('Сервер не принял адрес: {0}', [errorText]);
+    return tr('Почтовый сервер МГТУ: {0}', [errorText]);
   }
 
   @visibleForTesting
@@ -607,8 +608,8 @@ class MailService {
       fileName: name.trim().isNotEmpty
           ? name.trim()
           : type == 'message'
-              ? 'Пересланное письмо.eml'
-              : 'Вложение ${files.length + 1}.$ext',
+              ? tr('Пересланное письмо.eml')
+              : tr('Вложение {0}.{1}', [files.length + 1, ext]),
       contentType: '$type/$subtype',
       size: _intAttr(part, 'estimatedSize') ?? 0,
     ));

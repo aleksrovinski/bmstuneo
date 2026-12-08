@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:screen_brightness/screen_brightness.dart';
+import '../l10n/l10n.dart';
 
 class QrPassDialog extends StatefulWidget {
   final String qrUrl;
@@ -102,7 +103,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Пропуск МГТУ',
+                      tr('Пропуск МГТУ'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -112,7 +113,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
                   ],
                 ),
                 IconButton(
-                  tooltip: 'Закрыть',
+                  tooltip: tr('Закрыть'),
                   icon: const Icon(Icons.close, size: 20),
                   onPressed: () => Navigator.of(context).pop(),
                   color: theme.colorScheme.onSurfaceVariant,
@@ -148,7 +149,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       ),
-                      errorWidget: (context, url, error) => const SizedBox(
+                      errorWidget: (context, url, error) => SizedBox(
                         width: 220,
                         height: 220,
                         child: Center(
@@ -158,7 +159,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
                               Icon(Icons.broken_image, size: 40, color: Colors.grey),
                               SizedBox(height: 8),
                               Text(
-                                'QR-код не загрузился',
+                                tr('QR-код не загрузился'),
                                 style: TextStyle(color: Colors.black54, fontSize: 12),
                               ),
                             ],
@@ -166,12 +167,12 @@ class _QrPassDialogState extends State<QrPassDialog> {
                         ),
                       ),
                     )
-                  : const SizedBox(
+                  : SizedBox(
                       width: 220,
                       height: 220,
                       child: Center(
                         child: Text(
-                          'QR пропуск недоступен',
+                          tr('QR пропуск недоступен'),
                           style: TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -201,8 +202,8 @@ class _QrPassDialogState extends State<QrPassDialog> {
                   const SizedBox(width: 5),
                   Text(
                     _brightnessBoosted
-                        ? 'Яркость экрана увеличена до максимума'
-                        : 'Яркость экрана повышена для сканера',
+                        ? tr('Яркость экрана увеличена до максимума')
+                        : tr('Яркость экрана повышена для сканера'),
                     style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
@@ -226,7 +227,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
             ),
             const SizedBox(height: 3),
             Text(
-              'Группа: ${widget.groupTitle}',
+              tr('Группа: {0}', [widget.groupTitle]),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -252,7 +253,7 @@ class _QrPassDialogState extends State<QrPassDialog> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Поднесите к сканеру на турникете',
+                    tr('Поднесите к сканеру на турникете'),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: theme.colorScheme.onSurfaceVariant,

@@ -9,6 +9,7 @@ import '../widgets/mail_common.dart';
 import '../widgets/mail_login_form.dart';
 import 'mail_compose_screen.dart';
 import 'mail_message_screen.dart';
+import '../l10n/l10n.dart';
 
 /// Student mail: folder picker in the title, newest letters first, pull to refresh.
 class MailScreen extends StatefulWidget {
@@ -50,7 +51,7 @@ class _MailScreenState extends State<MailScreen> {
   Future<void> _compose() async {
     final sent = await MailComposeScreen.open(context);
     if (sent == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Письмо отправлено')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Письмо отправлено'))));
     }
   }
 
@@ -58,11 +59,11 @@ class _MailScreenState extends State<MailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Выйти из почты?'),
-        content: const Text('Логин и пароль от почты будут удалены с этого устройства. Вход в ЛКС сохранится.'),
+        title: Text(tr('Выйти из почты?')),
+        content: Text(tr('Логин и пароль от почты будут удалены с этого устройства. Вход в ЛКС сохранится.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Выйти')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Отмена'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Выйти'))),
         ],
       ),
     );
@@ -141,7 +142,7 @@ class _MailScreenState extends State<MailScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Почта',
+                        tr('Почта'),
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
                       ),
                       Row(
@@ -165,20 +166,20 @@ class _MailScreenState extends State<MailScreen> {
                   ),
                 ),
               )
-            : const Text('Почта'),
+            : Text(tr('Почта')),
         actions: [
           if (ready)
             PopupMenuButton<String>(
-              tooltip: 'Ещё',
+              tooltip: tr('Ещё'),
               onSelected: (value) {
                 if (value == 'folders') _showFolders();
                 if (value == 'refresh') mail.refresh();
                 if (value == 'signout') _confirmSignOut();
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'folders', child: Text('Папки')),
-                PopupMenuItem(value: 'refresh', child: Text('Обновить')),
-                PopupMenuItem(value: 'signout', child: Text('Выйти из почты')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'folders', child: Text(tr('Папки'))),
+                PopupMenuItem(value: 'refresh', child: Text(tr('Обновить'))),
+                PopupMenuItem(value: 'signout', child: Text(tr('Выйти из почты'))),
               ],
             ),
         ],
@@ -187,7 +188,7 @@ class _MailScreenState extends State<MailScreen> {
           ? FloatingActionButton.extended(
               onPressed: _compose,
               icon: const Icon(Icons.edit_rounded),
-              label: const Text('Написать', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(tr('Написать'), style: TextStyle(fontWeight: FontWeight.w700)),
             )
           : null,
       body: switch (mail.status) {
@@ -195,7 +196,7 @@ class _MailScreenState extends State<MailScreen> {
         MailStatus.signingIn when mail.signingInSaved => const Center(child: CircularProgressIndicator()),
         MailStatus.signedOut || MailStatus.signingIn => const MailLoginForm(),
         MailStatus.unavailable => _MailUnavailable(
-            message: mail.loginError ?? 'Почта недоступна',
+            message: mail.loginError ?? tr('Почта недоступна'),
             onRetry: mail.retry,
           ),
         MailStatus.ready => _buildList(mail),
@@ -226,7 +227,7 @@ class _MailScreenState extends State<MailScreen> {
                 Icon(mailFolderIcon(folder.role), size: 56, color: theme.colorScheme.outline),
                 const SizedBox(height: 12),
                 Text(
-                  'В папке «${folder.title}» нет писем',
+                  tr('В папке «{0}» нет писем', [folder.title]),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -292,18 +293,18 @@ class _MailTile extends StatelessWidget {
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Удалить навсегда?'),
-            content: const Text('Письмо будет удалено из корзины без возможности восстановления.'),
+            title: Text(tr('Удалить навсегда?')),
+            content: Text(tr('Письмо будет удалено из корзины без возможности восстановления.')),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Удалить')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Отмена'))),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Удалить'))),
             ],
           ),
         );
         if (ok != true) return false;
       }
       await mail.delete(mail.mailbox, summary.uid);
-      messenger.showSnackBar(SnackBar(content: Text(inTrash ? 'Письмо удалено' : 'Письмо перемещено в корзину')));
+      messenger.showSnackBar(SnackBar(content: Text(inTrash ? tr('Письмо удалено') : tr('Письмо перемещено в корзину'))));
       return true;
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.toString()), backgroundColor: errorColor));
@@ -315,7 +316,7 @@ class _MailTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final unread = !summary.isSeen;
-    final who = showRecipient ? (summary.to.isEmpty ? 'Без получателя' : 'Кому: ${summary.to}') : summary.from;
+    final who = showRecipient ? (summary.to.isEmpty ? tr('Без получателя') : tr('Кому: {0}', [summary.to])) : summary.from;
     final weight = unread ? FontWeight.w800 : FontWeight.w500;
 
     return Dismissible(
@@ -325,14 +326,14 @@ class _MailTile extends StatelessWidget {
         color: theme.colorScheme.primaryContainer,
         foreground: theme.colorScheme.onPrimaryContainer,
         icon: unread ? Icons.mark_email_read_outlined : Icons.mark_email_unread_outlined,
-        label: unread ? 'Прочитано' : 'Не прочитано',
+        label: unread ? tr('Прочитано') : tr('Не прочитано'),
         alignStart: true,
       ),
       secondaryBackground: _SwipeBackground(
         color: theme.colorScheme.errorContainer,
         foreground: theme.colorScheme.onErrorContainer,
         icon: Icons.delete_outline_rounded,
-        label: 'Удалить',
+        label: tr('Удалить'),
         alignStart: false,
       ),
       child: InkWell(
@@ -352,7 +353,7 @@ class _MailTile extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            who.isEmpty ? 'Без отправителя' : who,
+                            who.isEmpty ? tr('Без отправителя') : who,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 15, fontWeight: weight, color: theme.colorScheme.onSurface),
@@ -378,7 +379,7 @@ class _MailTile extends StatelessWidget {
                         ],
                         Expanded(
                           child: Text(
-                            summary.subject.isEmpty ? '(без темы)' : summary.subject,
+                            summary.subject.isEmpty ? tr('(без темы)') : summary.subject,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -500,7 +501,7 @@ class _MailUnavailable extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Повторить'),
+              label: Text(tr('Повторить')),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'physical_culture.dart';
 import 'schedule_lesson.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class NearestPeLesson {
   final String dayTitle; // e.g. "Сегодня", "Завтра", "Во вторник"
@@ -49,23 +50,23 @@ class NearestPeLesson {
   }
 
   static String _weekdayToTitle(int weekday, int daysUntil) {
-    if (daysUntil == 0) return 'Сегодня';
-    if (daysUntil == 1) return 'Завтра';
+    if (daysUntil == 0) return tr('Сегодня');
+    if (daysUntil == 1) return tr('Завтра');
     switch (weekday) {
       case 1:
-        return 'В понедельник';
+        return tr('В понедельник');
       case 2:
-        return 'Во вторник';
+        return tr('Во вторник');
       case 3:
-        return 'В среду';
+        return tr('В среду');
       case 4:
-        return 'В четверг';
+        return tr('В четверг');
       case 5:
-        return 'В пятницу';
+        return tr('В пятницу');
       case 6:
-        return 'В субботу';
+        return tr('В субботу');
       default:
-        return 'На этой неделе';
+        return tr('На этой неделе');
     }
   }
 
@@ -126,10 +127,10 @@ class NearestPeLesson {
 
       candidates.add(
         NearestPeLesson(
-          dayTitle: isNow ? 'Идёт прямо сейчас' : _weekdayToTitle(recDay, daysUntil),
-          time: rec.time.isNotEmpty ? rec.time : 'По расписанию',
-          title: rec.section.isNotEmpty ? rec.section : 'ФКиС',
-          place: rec.place.isNotEmpty ? rec.place : 'СК МГТУ',
+          dayTitle: isNow ? tr('Идёт прямо сейчас') : _weekdayToTitle(recDay, daysUntil),
+          time: rec.time.isNotEmpty ? rec.time : tr('По расписанию'),
+          title: rec.section.isNotEmpty ? rec.section : tr('ФКиС'),
+          place: rec.place.isNotEmpty ? rec.place : tr('СК МГТУ'),
           teacher: rec.teacherName,
           isToday: isToday,
           isNow: isNow,
@@ -199,13 +200,13 @@ class NearestPeLesson {
 
       candidates.add(
         NearestPeLesson(
-          dayTitle: isNow ? 'Идёт прямо сейчас' : _weekdayToTitle(lessonDay, daysUntil),
+          dayTitle: isNow ? tr('Идёт прямо сейчас') : _weekdayToTitle(lessonDay, daysUntil),
           time: l.startTime,
           title: l.disciplineTitle,
           place: l.displayAudiences.isNotEmpty && l.displayAudiences != '—'
               ? l.displayAudiences
-              : 'Спорткомплекс МГТУ',
-          teacher: l.displayTeachers != 'Кафедра' ? l.displayTeachers : 'Преподаватель ФКиС',
+              : tr('Спорткомплекс МГТУ'),
+          teacher: l.displayTeachers != tr('Кафедра') ? l.displayTeachers : tr('Преподаватель ФКиС'),
           isToday: isToday,
           isNow: isNow,
           daysUntil: daysUntil,

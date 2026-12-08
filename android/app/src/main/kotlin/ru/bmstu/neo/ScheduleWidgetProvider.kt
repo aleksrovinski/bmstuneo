@@ -93,8 +93,9 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             if (rawJson != null) {
                 try {
                     val json = JSONObject(rawJson)
-                    val groupTitle = json.optString("groupTitle", "МГТУ")
-                    val dayTitle = json.optString("dayTitle", "Расписание")
+                    val en = WidgetLang.isEnglish(context, json)
+                    val groupTitle = json.optString("groupTitle", if (en) "BMSTU" else "МГТУ")
+                    val dayTitle = json.optString("dayTitle", if (en) "Schedule" else "Расписание")
                     val weekParity = json.optString("weekParity", "")
                     val lessons = json.optJSONArray("lessons") ?: JSONArray()
                     val hasLessons = lessons.length() > 0
@@ -102,14 +103,15 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_group_title, groupTitle)
                     views.setTextViewText(R.id.widget_day_title, dayTitle)
                     views.setTextViewText(R.id.widget_week_parity, weekParity)
-                    bindLiveStatus(views, json)
+                    bindLiveStatus(views, json, en)
 
                     if (!hasLessons) {
                         val isTomorrow = json.optBoolean("isTomorrow", false)
-                        val emptyMsg = if (isTomorrow) {
-                            "На завтра пар нет! Отдыхайте ✨"
-                        } else {
-                            "На сегодня пар нет! Отдыхайте 🎉"
+                        val emptyMsg = when {
+                            isTomorrow && en -> "No classes tomorrow! Rest up ✨"
+                            isTomorrow -> "На завтра пар нет! Отдыхайте ✨"
+                            en -> "No classes today! Rest up 🎉"
+                            else -> "На сегодня пар нет! Отдыхайте 🎉"
                         }
                         views.setTextViewText(R.id.widget_empty_text, emptyMsg)
                         views.setViewVisibility(R.id.widget_empty_view, View.VISIBLE)
@@ -128,7 +130,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             roomId = R.id.row_1_room,
                             titleId = R.id.row_1_title,
                             lesson = if (lessons.length() > 0) lessons.optJSONObject(0) else null,
-                            pairIndex = 0
+                            pairIndex = 0,
+                            en = en
                         )
 
                         bindLessonRow(
@@ -140,7 +143,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             roomId = R.id.row_2_room,
                             titleId = R.id.row_2_title,
                             lesson = if (lessons.length() > 1) lessons.optJSONObject(1) else null,
-                            pairIndex = 1
+                            pairIndex = 1,
+                            en = en
                         )
 
                         bindLessonRow(
@@ -152,7 +156,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             roomId = R.id.row_3_room,
                             titleId = R.id.row_3_title,
                             lesson = if (lessons.length() > 2) lessons.optJSONObject(2) else null,
-                            pairIndex = 2
+                            pairIndex = 2,
+                            en = en
                         )
 
                         bindLessonRow(
@@ -164,13 +169,14 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             roomId = R.id.row_4_room,
                             titleId = R.id.row_4_title,
                             lesson = if (lessons.length() > 3) lessons.optJSONObject(3) else null,
-                            pairIndex = 3
+                            pairIndex = 3,
+                            en = en
                         )
 
                         // More indicator
                         if (lessons.length() > 4) {
                             val moreCount = lessons.length() - 4
-                            views.setTextViewText(R.id.widget_row_more, "+ ещё $moreCount пар(ы) в приложении →")
+                            views.setTextViewText(R.id.widget_row_more, if (en) "+ $moreCount more in the app →" else "+ ещё $moreCount ${russianPairs(moreCount)} в приложении →")
                             views.setViewVisibility(R.id.widget_row_more, View.VISIBLE)
                         } else {
                             views.setViewVisibility(R.id.widget_row_more, View.GONE)
@@ -180,7 +186,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                         scheduleNextRefresh(context, json)
                     }
                 } catch (e: Exception) {
-                    views.setTextViewText(R.id.widget_status_headline, "Нажмите, чтобы открыть")
+                    val en = WidgetLang.isEnglish(context, null)
+                    views.setTextViewText(R.id.widget_status_headline, if (en) "Tap to open" else "Нажмите, чтобы открыть")
                     views.setViewVisibility(R.id.widget_status_headline, View.VISIBLE)
                     views.setViewVisibility(R.id.widget_live_status_container, View.GONE)
                     views.setViewVisibility(R.id.widget_empty_view, View.VISIBLE)
@@ -188,13 +195,14 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 }
             } else {
                 // Fallback default state before first app sync
-                views.setTextViewText(R.id.widget_group_title, "МГТУ")
-                views.setTextViewText(R.id.widget_day_title, "Расписание пар")
+                val en = WidgetLang.isEnglish(context, null)
+                views.setTextViewText(R.id.widget_group_title, if (en) "BMSTU" else "МГТУ")
+                views.setTextViewText(R.id.widget_day_title, if (en) "Class schedule" else "Расписание пар")
                 views.setTextViewText(R.id.widget_week_parity, "")
-                views.setTextViewText(R.id.widget_status_headline, "Нажмите для перехода в приложение")
+                views.setTextViewText(R.id.widget_status_headline, if (en) "Tap to open the app" else "Нажмите для перехода в приложение")
                 views.setViewVisibility(R.id.widget_status_headline, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_live_status_container, View.GONE)
-                views.setTextViewText(R.id.widget_empty_text, "Нажмите, чтобы открыть расписание")
+                views.setTextViewText(R.id.widget_empty_text, if (en) "Tap to open your schedule" else "Нажмите, чтобы открыть расписание")
                 views.setViewVisibility(R.id.widget_empty_view, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_lessons_container, View.GONE)
             }
@@ -214,7 +222,18 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             return null
         }
 
-        private fun bindLiveStatus(views: RemoteViews, json: JSONObject) {
+        /** 1 пара, 2 пары, 5 пар */
+        private fun russianPairs(n: Int): String {
+            val mod10 = n % 10
+            val mod100 = n % 100
+            return when {
+                mod10 == 1 && mod100 != 11 -> "пара"
+                mod10 in 2..4 && mod100 !in 12..14 -> "пары"
+                else -> "пар"
+            }
+        }
+
+        private fun bindLiveStatus(views: RemoteViews, json: JSONObject, en: Boolean) {
             val lessons = json.optJSONArray("lessons") ?: JSONArray()
             val isTomorrow = json.optBoolean("isTomorrow", false)
 
@@ -223,9 +242,14 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     val firstLesson = if (lessons.length() > 0) lessons.optJSONObject(0) else null
                     val startTime = firstLesson?.optString("startTime", "") ?: ""
                     val firstTitle = firstLesson?.optString("disciplineTitle", "") ?: ""
-                    if (startTime.isNotEmpty()) "Завтра: 1 пара в $startTime • $firstTitle" else "Расписание на завтра"
+                    when {
+                        startTime.isNotEmpty() && en -> "Tomorrow: first class at $startTime • $firstTitle"
+                        startTime.isNotEmpty() -> "Завтра: 1 пара в $startTime • $firstTitle"
+                        en -> "Tomorrow's schedule"
+                        else -> "Расписание на завтра"
+                    }
                 } else {
-                    "На сегодня пар нет! Отдыхайте 🎉"
+                    if (en) "No classes today! Rest up 🎉" else "На сегодня пар нет! Отдыхайте 🎉"
                 }
                 views.setTextViewText(R.id.widget_status_headline, msg)
                 views.setViewVisibility(R.id.widget_status_headline, View.VISIBLE)
@@ -271,7 +295,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 val remainingMs = targetMs - System.currentTimeMillis()
                 if (remainingMs > 0) {
                     val baseElapsed = android.os.SystemClock.elapsedRealtime() + remainingMs
-                    views.setTextViewText(R.id.widget_status_label, "Идёт пара")
+                    views.setTextViewText(R.id.widget_status_label, if (en) "In class" else "Идёт пара")
                     views.setChronometer(R.id.widget_chronometer, baseElapsed, null, true)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         views.setChronometerCountDown(R.id.widget_chronometer, true)
@@ -290,7 +314,10 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 val targetMs = getTargetMillis(startMin)
 
                 val isBreak = firstStartMin != null && currentMinutes >= firstStartMin
-                val label = if (isBreak) "Перемена" else "До начала"
+                val label = when {
+                    en -> if (isBreak) "Break" else "Starts in"
+                    else -> if (isBreak) "Перемена" else "До начала"
+                }
 
                 val remainingMs = targetMs - System.currentTimeMillis()
                 if (remainingMs > 0) {
@@ -309,7 +336,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             }
 
             // Default / Finished state
-            views.setTextViewText(R.id.widget_status_headline, "Все пары на сегодня завершены 🎉")
+            views.setTextViewText(R.id.widget_status_headline, if (en) "All classes are over for today 🎉" else "Все пары на сегодня завершены 🎉")
             views.setViewVisibility(R.id.widget_status_headline, View.VISIBLE)
             views.setViewVisibility(R.id.widget_live_status_container, View.GONE)
         }
@@ -389,7 +416,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             roomId: Int,
             titleId: Int,
             lesson: JSONObject?,
-            pairIndex: Int
+            pairIndex: Int,
+            en: Boolean
         ) {
             if (lesson != null) {
                 views.setViewVisibility(rowLayoutId, View.VISIBLE)
@@ -405,7 +433,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 }
 
                 val room = lesson.optString("room", "")
-                views.setTextViewText(roomId, if (room.isNotEmpty()) "ауд. $room" else "")
+                views.setTextViewText(roomId, when {
+                    room.isEmpty() -> ""
+                    en -> "room $room"
+                    else -> "ауд. $room"
+                })
                 views.setTextViewText(titleId, lesson.optString("disciplineTitle", ""))
             } else {
                 views.setViewVisibility(rowLayoutId, View.GONE)

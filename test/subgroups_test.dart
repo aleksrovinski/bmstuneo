@@ -24,6 +24,7 @@ import 'package:bmstu_neo/services/auth_storage.dart';
 import 'package:bmstu_neo/services/bmstu_api_service.dart';
 import 'package:bmstu_neo/services/lks_parsers.dart';
 import 'package:bmstu_neo/widgets/pair_card.dart';
+import 'package:bmstu_neo/providers/language_provider.dart';
 
 class _FakeHttpAdapter implements HttpClientAdapter {
   final FutureOr<ResponseBody> Function(RequestOptions options) handler;
@@ -605,6 +606,7 @@ void main() {
             ChangeNotifierProvider.value(value: sched),
             ChangeNotifierProvider(create: (_) => ProgressProvider(apiService: api)),
             ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ChangeNotifierProvider(create: (_) => LanguageProvider()),
           ],
           child: const MaterialApp(home: SettingsScreen()),
         ),
@@ -722,6 +724,7 @@ void main() {
             ChangeNotifierProvider.value(value: sched),
             ChangeNotifierProvider(create: (_) => ProgressProvider(apiService: api)),
             ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ChangeNotifierProvider(create: (_) => LanguageProvider()),
           ],
           child: MaterialApp(
             theme: ThemeData(useMaterial3: true, fontFamily: appFontFamily),

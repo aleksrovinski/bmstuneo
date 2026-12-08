@@ -14,6 +14,7 @@ public struct ScheduleActivityAttributes: ActivityAttributes {
         public var targetTimestamp: Double     // Unix timestamp for live countdown
         public var isBreak: Bool
         public var isFinished: Bool
+        public var lang: String?               // "ru" / "en": the app's language, for system-worded timers
 
         public init(
             statusBadge: String,
@@ -25,7 +26,8 @@ public struct ScheduleActivityAttributes: ActivityAttributes {
             nextLessonPreview: String,
             targetTimestamp: Double,
             isBreak: Bool = false,
-            isFinished: Bool = false
+            isFinished: Bool = false,
+            lang: String? = nil
         ) {
             self.statusBadge = statusBadge
             self.disciplineTitle = disciplineTitle
@@ -37,6 +39,7 @@ public struct ScheduleActivityAttributes: ActivityAttributes {
             self.targetTimestamp = targetTimestamp
             self.isBreak = isBreak
             self.isFinished = isFinished
+            self.lang = lang
         }
     }
 

@@ -5,6 +5,7 @@ import '../services/bmstu_groups_catalog.dart';
 import '../services/groups_catalog_sync.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorites_provider.dart';
+import '../l10n/l10n.dart';
 
 class GroupPickerSheet extends StatefulWidget {
   final String? currentGroupTitle;
@@ -104,7 +105,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
             child: Row(
               children: [
                 Text(
-                  'Выбор группы',
+                  tr('Выбор группы'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -113,7 +114,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
                 ),
                 const Spacer(),
                 Text(
-                  '${BmstuGroupsCatalog.count} групп',
+                  tr('{0} групп', [BmstuGroupsCatalog.count]),
                   style: TextStyle(
                     fontSize: 12,
                     color: theme.colorScheme.onSurfaceVariant,
@@ -134,7 +135,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
                 color: theme.colorScheme.onSurface,
               ),
               decoration: InputDecoration(
-                hintText: 'Поиск: ИУ7-43Б, СМ1-21, МТ...',
+                hintText: tr('Поиск: ИУ7-43Б, СМ1-21, МТ...'),
                 hintStyle: TextStyle(
                   color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                 ),
@@ -144,7 +145,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
                 ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Очистить поиск',
+                        tooltip: tr('Очистить поиск'),
                         icon: Icon(Icons.clear, size: 18, color: theme.colorScheme.onSurfaceVariant),
                         onPressed: () => _searchController.clear(),
                       )
@@ -168,7 +169,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Избранные группы',
+                  tr('Избранные группы'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -211,7 +212,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
             child: _results.isEmpty
                 ? Center(
                     child: Text(
-                      'Группа не найдена',
+                      tr('Группа не найдена'),
                       style: TextStyle(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -272,7 +273,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
                                     : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
                                 size: 22,
                               ),
-                              tooltip: isFav ? 'Удалить из избранного' : 'Добавить в избранное',
+                              tooltip: isFav ? tr('Удалить из избранного') : tr('Добавить в избранное'),
                               onPressed: fav == null ? null : () => fav!.toggleGroupFavorite(group),
                             ),
                           ],

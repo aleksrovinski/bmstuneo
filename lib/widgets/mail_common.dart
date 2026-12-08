@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../models/mail_folder.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
-const _shortMonths = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
-const _monthsGenitive = [
-  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+List<String> get _shortMonths => [tr('янв.'), tr('февр.'), tr('мар.'), tr('апр.'), tr('мая'), tr('июн.'), tr('июл.'), tr('авг.'), tr('сент.'), tr('окт.'), tr('нояб.'), tr('дек.')];
+List<String> get _monthsGenitive => [
+  tr('января'), tr('февраля'), tr('марта'), tr('апреля'), tr('мая'), tr('июня'),
+  tr('июля'), tr('августа'), tr('сентября'), tr('октября'), tr('ноября'), tr('декабря'),
 ];
 
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -16,7 +17,7 @@ String mailListDate(DateTime? date, DateTime now) {
   final day = DateTime(date.year, date.month, date.day);
   final today = DateTime(now.year, now.month, now.day);
   if (day == today) return '${_two(date.hour)}:${_two(date.minute)}';
-  if (day == today.plusDays(-1)) return 'вчера';
+  if (day == today.plusDays(-1)) return tr('вчера');
   if (date.year == now.year) return '${date.day} ${_shortMonths[date.month - 1]}';
   return '${_two(date.day)}.${_two(date.month)}.${date.year % 100}';
 }
@@ -27,9 +28,9 @@ String mailFullDate(DateTime date) =>
 
 String mailFileSize(int bytes) {
   if (bytes <= 0) return '';
-  if (bytes < 1024) return '$bytes Б';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} КБ';
-  return '${(bytes / 1024 / 1024).toStringAsFixed(1)} МБ';
+  if (bytes < 1024) return tr('{0} Б', [bytes]);
+  if (bytes < 1024 * 1024) return tr('{0} КБ', [(bytes / 1024).toStringAsFixed(0)]);
+  return tr('{0} МБ', [(bytes / 1024 / 1024).toStringAsFixed(1)]);
 }
 
 IconData mailFolderIcon(MailFolderRole role) {

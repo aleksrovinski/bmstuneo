@@ -19,6 +19,14 @@ class LiveActivityManager {
         let teacher: String
     }
 
+    /// 1 пара, 2 пары, 5 пар
+    private func russianPairs(_ n: Int) -> String {
+        let mod10 = n % 10, mod100 = n % 100
+        if mod10 == 1 && mod100 != 11 { return "пара" }
+        if (2...4).contains(mod10) && !(12...14).contains(mod100) { return "пары" }
+        return "пар"
+    }
+
     func isEnabled() -> Bool {
         return UserDefaults(suiteName: appGroupId)?.object(forKey: enabledKey) as? Bool ?? true
     }
@@ -51,7 +59,9 @@ class LiveActivityManager {
             return
         }
 
-        let groupTitle = json["groupTitle"] as? String ?? "МГТУ"
+        // The app sends its interface language; older payloads have none and were Russian
+        let en = (json["lang"] as? String) == "en"
+        let groupTitle = json["groupTitle"] as? String ?? (en ? "BMSTU" : "МГТУ")
 
         // Parse lesson items
         var lessonList: [LessonItem] = []
@@ -61,7 +71,7 @@ class LiveActivityManager {
             guard let sMin = parseMinutes(startTime), let eMin = parseMinutes(endTime) else { continue }
 
             let pairNum = dict["pairNumber"] as? Int ?? (index + 1)
-            let title = dict["disciplineTitle"] as? String ?? "Занятие"
+            let title = dict["disciplineTitle"] as? String ?? (en ? "Class" : "Занятие")
             let type = dict["type"] as? String ?? (dict["actTypeTitle"] as? String ?? "")
             let room = dict["room"] as? String ?? (dict["audiencesFormatted"] as? String ?? "")
             let teacher = dict["teacher"] as? String ?? (dict["teachersFormatted"] as? String ?? "")
@@ -76,7 +86,7 @@ class LiveActivityManager {
                     title: title,
                     type: type,
                     room: room,
-                    teacher: teacher == "Кафедра" ? "" : teacher
+                    teacher: (teacher == "Кафедра" || teacher == "Department") ? "" : teacher
                 )
             )
         }
@@ -120,14 +130,19 @@ class LiveActivityManager {
             let targetDt = dateFromMinutes(active.endMin, baseDate: now)
             let nextPreview: String
             if let next = nextLesson {
-                let roomPart = next.room.isEmpty ? "" : ", ауд. \(next.room)"
-                nextPreview = "Далее: \(next.pairNumber) пара • \(next.title)\(roomPart)"
+                if en {
+                    let roomPart = next.room.isEmpty ? "" : ", room \(next.room)"
+                    nextPreview = "Next: class \(next.pairNumber) • \(next.title)\(roomPart)"
+                } else {
+                    let roomPart = next.room.isEmpty ? "" : ", ауд. \(next.room)"
+                    nextPreview = "Далее: \(next.pairNumber) пара • \(next.title)\(roomPart)"
+                }
             } else {
-                nextPreview = "Последняя пара на сегодня 🎉"
+                nextPreview = en ? "Last class today 🎉" : "Последняя пара на сегодня 🎉"
             }
 
             contentState = ScheduleActivityAttributes.ContentState(
-                statusBadge: "Идёт \(active.pairNumber) пара",
+                statusBadge: en ? "Class \(active.pairNumber) now" : "Идёт \(active.pairNumber) пара",
                 disciplineTitle: active.title,
                 lessonType: active.type,
                 room: active.room,
@@ -136,13 +151,17 @@ class LiveActivityManager {
                 nextLessonPreview: nextPreview,
                 targetTimestamp: targetDt.timeIntervalSince1970,
                 isBreak: false,
-                isFinished: false
+                isFinished: false,
+                lang: en ? "en" : "ru"
             )
         } else if let upcoming = nextLesson {
             let isBreak = currentMinutes >= firstLesson.startMin
             let targetDt = dateFromMinutes(upcoming.startMin, baseDate: now)
-            let badge = isBreak ? "Перемена" : "Скоро начало"
-            let preview = "Всего \(lessonList.count) пар на сегодня"
+            let badge = en ? (isBreak ? "Break" : "Starting soon") : (isBreak ? "Перемена" : "Скоро начало")
+            let count = lessonList.count
+            let preview = en
+                ? "\(count) \(count == 1 ? "class" : "classes") today"
+                : "Всего \(count) \(russianPairs(count)) на сегодня"
 
             contentState = ScheduleActivityAttributes.ContentState(
                 statusBadge: badge,
@@ -154,7 +173,8 @@ class LiveActivityManager {
                 nextLessonPreview: preview,
                 targetTimestamp: targetDt.timeIntervalSince1970,
                 isBreak: isBreak,
-                isFinished: false
+                isFinished: false,
+                lang: en ? "en" : "ru"
             )
         } else {
             endAllActivities()

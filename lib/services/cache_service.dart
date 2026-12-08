@@ -1,4 +1,5 @@
 import 'cache_store.dart';
+import '../l10n/l10n.dart';
 
 class CacheStats {
   final int totalSizeBytes;
@@ -7,11 +8,11 @@ class CacheStats {
   const CacheStats({required this.totalSizeBytes, required this.entryCount});
 
   String get formattedTotalSize {
-    if (totalSizeBytes < 1024) return '$totalSizeBytes Б';
+    if (totalSizeBytes < 1024) return tr('{0} Б', [totalSizeBytes]);
     if (totalSizeBytes < 1024 * 1024) {
-      return '${(totalSizeBytes / 1024).toStringAsFixed(1)} КБ';
+      return tr('{0} КБ', [(totalSizeBytes / 1024).toStringAsFixed(1)]);
     }
-    return '${(totalSizeBytes / (1024 * 1024)).toStringAsFixed(2)} МБ';
+    return tr('{0} МБ', [(totalSizeBytes / (1024 * 1024)).toStringAsFixed(2)]);
   }
 }
 

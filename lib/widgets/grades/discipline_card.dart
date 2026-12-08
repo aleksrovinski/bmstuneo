@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/discipline_progress.dart';
 import 'event_detail_modal.dart';
 import 'score_widgets.dart';
+import '../../l10n/l10n.dart';
 
 class DisciplineCard extends StatelessWidget {
   final DisciplineProgress disc;
@@ -79,7 +80,9 @@ class DisciplineCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Row(
+                      // Wraps onto a second line when the chips don't fit (large text, English)
+                      Wrap(
+                        runSpacing: 4,
                         children: [
                           if (issuedHomeworksCount > 0) ...[
                             Container(
@@ -103,7 +106,7 @@ class DisciplineCard extends StatelessWidget {
                                       color: theme.colorScheme.primary),
                                   const SizedBox(width: 3),
                                   Text(
-                                    'Выдано: $issuedHomeworksCount',
+                                    tr('Выдано: {0}', [issuedHomeworksCount]),
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
@@ -137,7 +140,7 @@ class DisciplineCard extends StatelessWidget {
                                       color: theme.colorScheme.primary),
                                   const SizedBox(width: 3),
                                   Text(
-                                    'Назначен РК: $scheduledControlCount',
+                                    tr('Назначен РК: {0}', [scheduledControlCount]),
                                     style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
@@ -169,7 +172,7 @@ class DisciplineCard extends StatelessWidget {
                                     size: 12, color: Color(0xFF10B981)),
                                 const SizedBox(width: 3),
                                 Text(
-                                  'Сдано: $submittedEventsCount/${events.length}',
+                                  tr('Сдано: {0}/{1}', [submittedEventsCount, events.length]),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
@@ -248,7 +251,7 @@ class DisciplineCard extends StatelessWidget {
         children: [
           // Week Label
           Text(
-            '$week н.',
+            tr('{0} н.', [week]),
             style: TextStyle(
               fontSize: 10,
               fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
@@ -351,7 +354,7 @@ class DisciplineCard extends StatelessWidget {
             if (e.manualMark != null) ...[
               const SizedBox(width: 3),
               Tooltip(
-                message: 'Отмечено вами',
+                message: tr('Отмечено вами'),
                 child: Icon(Icons.edit_rounded, size: 11, color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -365,7 +368,7 @@ class DisciplineCard extends StatelessWidget {
               child: Text(
                 // A graded module shows its points, not just "Защищено"
                 e.moduleScore != null
-                    ? '${e.moduleScore}${e.threshold('point_all') != null ? '/${e.threshold('point_all')}' : ' б.'}'
+                    ? '${e.moduleScore}${e.threshold('point_all') != null ? '/${e.threshold('point_all')}' : tr(' б.')}'
                     : e.shortBadgeText,
                 style: TextStyle(
                   fontSize: 9.5,
@@ -376,7 +379,7 @@ class DisciplineCard extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              '${e.week} н.',
+              tr('{0} н.', [e.week]),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,

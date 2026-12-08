@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">BMSTU neo • Schedule</string>
+    <string name="widget_description">Your classes for today or tomorrow</string>
+    <string name="live_channel_name">Live Updates (current and next class)</string>
+    <string name="live_channel_description">Shows the current class, the time left and the next class on days with classes</string>
+
+    <string name="widget_preview_group">BMSTU</string>
+    <string name="widget_preview_day">Schedule</string>
+    <string name="widget_preview_parity">Odd</string>
+    <string name="widget_status_in_class">In class</string>
+    <string name="widget_preview_details">• Databases</string>
+    <string name="widget_loading">Loading schedule…</string>
+    <string name="widget_preview_empty">No classes! Time to rest 🎉</string>
+    <string name="widget_tap_to_open">Tap to open the app</string>
+    <string name="widget_type_lec">Lec</string>
+    <string name="widget_type_sem">Sem</string>
+    <string name="widget_type_lab">Lab</string>
+    <string name="widget_preview_title">Subject name</string>
+    <string name="widget_preview_more">+ more classes in the app →</string>
+</resources>

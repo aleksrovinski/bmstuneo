@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../providers/progress_provider.dart';
+import '../../l10n/l10n.dart';
 
 class GradesFilterBar extends StatelessWidget {
   final TextEditingController searchController;
@@ -44,7 +45,7 @@ class GradesFilterBar extends StatelessWidget {
               fontSize: 13,
             ),
             decoration: InputDecoration(
-              hintText: 'Поиск по названию предмета или номеру ДЗ/РК...',
+              hintText: tr('Поиск по названию предмета или номеру ДЗ/РК...'),
               hintStyle: TextStyle(
                 color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                 fontSize: 12,
@@ -56,7 +57,7 @@ class GradesFilterBar extends StatelessWidget {
               ),
               suffixIcon: searchController.text.isNotEmpty
                   ? IconButton(
-                      tooltip: 'Очистить поиск',
+                      tooltip: tr('Очистить поиск'),
                       icon: Icon(Icons.clear_rounded,
                           size: 16, color: colorScheme.onSurfaceVariant),
                       onPressed: onClearSearch,
@@ -81,7 +82,7 @@ class GradesFilterBar extends StatelessWidget {
               children: [
                 _buildStatusFilterChip(
                   context,
-                  label: 'Все ($totalCount)',
+                  label: tr('Все ({0})', [totalCount]),
                   icon: Icons.all_inclusive_rounded,
                   filter: ProgressStatusFilter.all,
                   color: colorScheme.onSurfaceVariant,
@@ -89,7 +90,7 @@ class GradesFilterBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 _buildStatusFilterChip(
                   context,
-                  label: 'К сдаче / Назначено ($issuedCount)',
+                  label: tr('К сдаче / Назначено ({0})', [issuedCount]),
                   icon: Icons.assignment_late_rounded,
                   filter: ProgressStatusFilter.issued,
                   color: colorScheme.primary,
@@ -97,7 +98,7 @@ class GradesFilterBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 _buildStatusFilterChip(
                   context,
-                  label: 'Сдано ($submittedCount)',
+                  label: tr('Сдано ({0})', [submittedCount]),
                   icon: Icons.check_circle_rounded,
                   filter: ProgressStatusFilter.submitted,
                   color: const Color(0xFF10B981),
@@ -105,7 +106,7 @@ class GradesFilterBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 _buildStatusFilterChip(
                   context,
-                  label: 'В плане ($notIssuedCount)',
+                  label: tr('В плане ({0})', [notIssuedCount]),
                   icon: Icons.schedule_rounded,
                   filter: ProgressStatusFilter.notIssued,
                   color: colorScheme.outline,

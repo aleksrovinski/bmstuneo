@@ -12,6 +12,7 @@ import '../services/cache_store.dart';
 import '../widgets/teacher_schedule/teacher_lesson_card.dart';
 import '../widgets/teacher_schedule/teacher_search_results.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class TeacherScheduleScreen extends StatefulWidget {
   final String? teacherUuid;
@@ -25,14 +26,14 @@ class TeacherScheduleScreen extends StatefulWidget {
     this.apiService,
   });
 
-  static const List<String> daysShort = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
-  static const List<String> daysFull = [
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница',
-    'Суббота',
+  static List<String> get daysShort => [tr('ПН'), tr('ВТ'), tr('СР'), tr('ЧТ'), tr('ПТ'), tr('СБ')];
+  static List<String> get daysFull => [
+    tr('Понедельник'),
+    tr('Вторник'),
+    tr('Среда'),
+    tr('Четверг'),
+    tr('Пятница'),
+    tr('Суббота'),
   ];
 
   @override
@@ -168,7 +169,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       } else if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Преподаватель не найден в системе расписания';
+          _errorMessage = tr('Преподаватель не найден в системе расписания');
           _isSearching = true;
         });
       }
@@ -182,7 +183,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Сессия устарела. Требуется повторный вход в ЛКС.';
+          _errorMessage = tr('Сессия устарела. Требуется повторный вход в ЛКС.');
           _isAuthRequired = true;
         });
       }
@@ -263,7 +264,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
         setState(() {
           _isLoading = false;
           if (_lessons.isEmpty) {
-            _errorMessage = 'Сессия устарела. Требуется повторный вход в ЛКС.';
+            _errorMessage = tr('Сессия устарела. Требуется повторный вход в ЛКС.');
             _isAuthRequired = true;
           }
         });
@@ -278,7 +279,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
         setState(() {
           _isLoading = false;
           if (_lessons.isEmpty) {
-            _errorMessage = 'Не удалось загрузить расписание. Проверьте сеть.';
+            _errorMessage = tr('Не удалось загрузить расписание. Проверьте сеть.');
           } else {
             _errorMessage = null;
           }
@@ -400,12 +401,12 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                 autofocus: true,
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Поиск преподавателя (Фамилия И.О.)',
+                  hintText: tr('Поиск преподавателя (Фамилия И.О.)'),
                   border: InputBorder.none,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          tooltip: 'Очистить поиск',
+                          tooltip: tr('Очистить поиск'),
                           icon: const Icon(Icons.clear_rounded),
                           onPressed: () {
                             _searchController.clear();
@@ -420,7 +421,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Расписание преподавателя',
+                    tr('Расписание преподавателя'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -428,7 +429,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                     ),
                   ),
                   Text(
-                    _currentName ?? 'Выбор преподавателя',
+                    _currentName ?? tr('Выбор преподавателя'),
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
@@ -454,7 +455,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       color: isFav ? Colors.amber : theme.colorScheme.onSurface,
                       size: 24,
                     ),
-                    tooltip: isFav ? 'Удалить из избранных' : 'Добавить в избранные',
+                    tooltip: isFav ? tr('Удалить из избранных') : tr('Добавить в избранные'),
                     onPressed: fav == null
                         ? null
                         : () {
@@ -470,7 +471,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
             ],
             IconButton(
               icon: const Icon(Icons.search_rounded),
-              tooltip: 'Найти другого преподавателя',
+              tooltip: tr('Найти другого преподавателя'),
               onPressed: () {
                 setState(() {
                   _isSearching = true;
@@ -479,13 +480,13 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Обновить',
+              tooltip: tr('Обновить'),
               onPressed: _isLoading ? null : () => _fetchSchedule(),
             ),
           ] else if (_currentUuid != null) ...[
             IconButton(
               icon: const Icon(Icons.close_rounded),
-              tooltip: 'Закрыть поиск',
+              tooltip: tr('Закрыть поиск'),
               onPressed: () {
                 setState(() {
                   _isSearching = false;
@@ -535,14 +536,14 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Требуется авторизация в ЛКС',
+                tr('Требуется авторизация в ЛКС'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Расписание преподавателей защищено политикой безопасности МГТУ им. Баумана и доступно только после входа в аккаунт ЛКС.',
+                tr('Расписание преподавателей защищено политикой безопасности МГТУ им. Баумана и доступно только после входа в аккаунт ЛКС.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -557,7 +558,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                   );
                 },
                 icon: const Icon(Icons.login_rounded),
-                label: const Text('Войти в аккаунт ЛКС'),
+                label: Text(tr('Войти в аккаунт ЛКС')),
               ),
             ],
           ),
@@ -579,7 +580,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Ошибка загрузки',
+                tr('Ошибка загрузки'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -596,7 +597,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () => _fetchSchedule(),
-                child: const Text('Повторить'),
+                child: Text(tr('Повторить')),
               ),
             ],
           ),
@@ -625,7 +626,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Показаны пары в вашей группе. Для всех групп войдите в ЛКС.',
+                    tr('Показаны пары в вашей группе. Для всех групп войдите в ЛКС.'),
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onSecondaryContainer,
@@ -638,7 +639,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
-                  child: const Text('Войти'),
+                  child: Text(tr('Войти')),
                 ),
               ],
             ),
@@ -722,11 +723,11 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
             children: [
-              _buildFilterChip('all', 'Все недели', theme),
+              _buildFilterChip('all', tr('Все недели'), theme),
               const SizedBox(width: 8),
-              _buildFilterChip('ch', 'Числитель', theme),
+              _buildFilterChip('ch', tr('Числитель'), theme),
               const SizedBox(width: 8),
-              _buildFilterChip('zn', 'Знаменатель', theme),
+              _buildFilterChip('zn', tr('Знаменатель'), theme),
             ],
           ),
         ),
@@ -761,14 +762,14 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Пар нет',
+                          tr('Пар нет'),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'В этот день у преподавателя нет занятий',
+                          tr('В этот день у преподавателя нет занятий'),
                           style: TextStyle(
                             fontSize: 13,
                             color: theme.colorScheme.onSurfaceVariant,

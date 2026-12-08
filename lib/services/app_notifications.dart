@@ -5,6 +5,7 @@ import '../models/mail_message.dart';
 import 'mail_alerts.dart';
 import 'notification_target.dart';
 import 'progress_alerts.dart';
+import '../l10n/l10n.dart';
 
 /// System notifications about progress (scores, new work, deadlines) and new mail.
 class AppNotifications {
@@ -18,17 +19,17 @@ class AppNotifications {
   // More than this at once is collapsed into a summary, not a wall of banners
   static const _maxSeparate = 4;
 
-  static const _details = NotificationDetails(
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'progress',
-      'Успеваемость',
-      channelDescription: 'Баллы за модули, новые задания и сроки сдачи',
+      tr('Успеваемость'),
+      channelDescription: tr('Баллы за модули, новые задания и сроки сдачи'),
     ),
     iOS: DarwinNotificationDetails(threadIdentifier: 'progress'),
   );
 
-  static const _mailDetails = NotificationDetails(
-    android: AndroidNotificationDetails('mail', 'Почта', channelDescription: 'Новые письма в ящике @student.bmstu.ru'),
+  static NotificationDetails get _mailDetails => NotificationDetails(
+    android: AndroidNotificationDetails('mail', tr('Почта'), channelDescription: tr('Новые письма в ящике @student.bmstu.ru')),
     iOS: DarwinNotificationDetails(threadIdentifier: 'mail'),
   );
 
@@ -97,7 +98,7 @@ class AppNotifications {
       if (rest > 0) {
         await _plugin.show(
           id: 'progress-summary'.hashCode & 0x7fffffff,
-          title: 'Ещё $rest обновлений успеваемости',
+          title: tr('Ещё {0} обновлений успеваемости', [rest]),
           body: alerts.skip(separate.length).map((a) => a.title).join(' • '),
           notificationDetails: _details,
           payload: const NotificationTarget.progress().encode(),
@@ -117,8 +118,8 @@ class AppNotifications {
         for (final m in letters) {
           await _plugin.show(
             id: 'mail|${m.uid}'.hashCode & 0x7fffffff,
-            title: m.from.isEmpty ? 'Новое письмо' : m.from,
-            body: m.subject.isEmpty ? '(без темы)' : m.subject,
+            title: m.from.isEmpty ? tr('Новое письмо') : m.from,
+            body: m.subject.isEmpty ? tr('(без темы)') : m.subject,
             notificationDetails: _mailDetails,
             payload: NotificationTarget.mail(uid: m.uid, from: m.from, subject: m.subject).encode(),
           );
@@ -129,7 +130,7 @@ class AppNotifications {
       await _plugin.show(
         id: 'mail-summary'.hashCode & 0x7fffffff,
         title: newLettersCount(letters.length),
-        body: senders.isEmpty ? 'Почта @student.bmstu.ru' : 'От: ${senders.join(', ')}',
+        body: senders.isEmpty ? tr('Почта @student.bmstu.ru') : tr('От: {0}', [senders.join(', ')]),
         notificationDetails: _mailDetails,
         payload: const NotificationTarget.mail().encode(),
       );

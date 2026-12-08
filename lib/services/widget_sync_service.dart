@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/schedule_provider.dart';
 import '../constants/moscow_time.dart';
+import '../l10n/l10n.dart';
 
 class WidgetSyncService {
   static const MethodChannel _channel = MethodChannel('ru.bmstu.neo/widget');
@@ -26,7 +27,7 @@ class WidgetSyncService {
     try {
       final group = scheduleProvider.currentGroupTitle.isNotEmpty
           ? scheduleProvider.currentGroupTitle
-          : 'МГТУ';
+          : tr('МГТУ');
 
       final liveStatus = scheduleProvider.getLivePairStatus();
       final todayLessons = scheduleProvider.lessonsForToday;
@@ -36,8 +37,8 @@ class WidgetSyncService {
 
       final now = MoscowTime.now();
       final targetDayTitle = isTomorrow
-          ? 'Завтра (${scheduleProvider.tomorrowDayTitle})'
-          : 'Сегодня (${_getWeekdayName(now.weekday)})';
+          ? tr('Завтра ({0})', [scheduleProvider.tomorrowDayTitle])
+          : tr('Сегодня ({0})', [_getWeekdayName(now.weekday)]);
 
       final currentLessons = isTomorrow
           ? scheduleProvider.lessonsForTomorrow
@@ -47,18 +48,20 @@ class WidgetSyncService {
           ? scheduleProvider.isTomorrowNumerator
           : (scheduleProvider.currentWeek?.isNumerator ?? true);
 
-      final weekParity = isNumerator ? 'Числитель' : 'Знаменатель';
+      final weekParity = isNumerator ? tr('Числитель') : tr('Знаменатель');
 
       String shortType(String full) {
-        if (full.startsWith('Лек')) return 'Лек';
-        if (full.startsWith('Сем')) return 'Сем';
-        if (full.startsWith('Лаб')) return 'Лаб';
+        if (full.startsWith('Лек')) return tr('Лек');
+        if (full.startsWith('Сем')) return tr('Сем');
+        if (full.startsWith('Лаб')) return tr('Лаб');
         return full.length > 4 ? full.substring(0, 3) : full;
       }
 
       final payload = {
         // Lets the widget pick the newest of the app's and the background sync's snapshots
         'generatedAt': DateTime.now().millisecondsSinceEpoch,
+        // The widget, Live Activity and Live Update notification speak the app's language
+        'lang': L10n.code,
         'groupTitle': group,
         'dayTitle': targetDayTitle,
         'isTomorrow': isTomorrow,
@@ -197,19 +200,19 @@ class WidgetSyncService {
   static String _getWeekdayName(int weekday) {
     switch (weekday) {
       case 1:
-        return 'Пн';
+        return tr('Пн');
       case 2:
-        return 'Вт';
+        return tr('Вт');
       case 3:
-        return 'Ср';
+        return tr('Ср');
       case 4:
-        return 'Чт';
+        return tr('Чт');
       case 5:
-        return 'Пт';
+        return tr('Пт');
       case 6:
-        return 'Сб';
+        return tr('Сб');
       case 7:
-        return 'Вс';
+        return tr('Вс');
       default:
         return '';
     }
